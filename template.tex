@@ -1,0 +1,550 @@
+% ---- Generated with Gemini ----
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper, top=1cm, bottom=1.2cm, left=1cm, right=1cm]{geometry}
+\usepackage{iftex}
+
+\ifTUTeX
+    % Configurazione per XeLaTeX / LuaLaTeX (Font serif classico stile manuale D&D)
+    \usepackage{fontspec}
+    \usepackage[italian, bidi=basic, provide=*]{babel}
+    \babelprovide[import, onchar=ids fonts]{italian}
+    \babelprovide[import, onchar=ids fonts]{english}
+    \babelfont{rm}{Noto Serif}
+    \babelfont{sf}{Noto Sans}
+\else
+    % Configurazione per pdfLaTeX compatibile con installazioni minimali (TinyTeX)
+    \usepackage[utf8]{inputenc}
+    \usepackage[T1]{fontenc}
+    \usepackage{lmodern}
+    \usepackage[italian]{babel}
+\fi
+
+\usepackage{tikz}
+\usepackage[skins, breakable]{tcolorbox}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{graphicx}
+
+\usetikzlibrary{calc, shapes.geometric}
+
+% Palette colori ispirata ai manuali D&D 5e
+\definecolor{dndred}{RGB}{125, 29, 29}
+\definecolor{dndgold}{RGB}{184, 152, 85}
+\definecolor{dndparchment}{RGB}{251, 249, 243}
+\definecolor{dndgray}{RGB}{235, 232, 224}
+\definecolor{dndline}{RGB}{190, 185, 175}
+
+% Configurazione globale tcolorbox per riquadri elastici e auto-adattanti
+\tcbset{
+    dndpanel/.style={
+        enhanced,
+        breakable,
+        colback=white,
+        colframe=black,
+        coltitle=dndred,
+        fonttitle=\bfseries\sffamily\scriptsize,
+        boxrule=0.8pt,
+        arc=3.5pt,
+        left=5pt, right=5pt, top=5pt, bottom=12pt,
+        boxsep=1pt,
+        before skip=4pt,
+        after skip=5pt,
+        % Etichetta stile scheda ufficiale posizionata in basso al centro del riquadro
+        overlay unbroken and last={
+            \node[
+                fill=white,
+                inner xsep=4pt, inner ysep=1pt,
+                font=\bfseries\sffamily\fontsize{5.5}{6.5}\selectfont,
+                text=dndred
+            ] at ([yshift=4.5pt]frame.south) {\MakeUppercase{#1}};
+        }
+    },
+    dndgraypanel/.style={
+        dndpanel={#1},
+        colback=dndgray!55
+    }
+}
+
+% ==============================================================================
+% DATI DEL PERSONAGGIO (COMPILA QUI LE TUE INFORMAZIONI)
+% ==============================================================================
+\newcommand{\NomePersonaggio}{Nome del Personaggio}
+\newcommand{\ClasseLivello}{Classe 1}
+\newcommand{\Background}{Background}
+\newcommand{\NomeGiocatore}{Nome Giocatore}
+\newcommand{\Razza}{Razza}
+\newcommand{\Allineamento}{Allineamento}
+\newcommand{\PuntiEsperienza}{0}
+
+% --- Punteggi e Modificatori Caratteristica ---
+\newcommand{\ForzaVal}{10}          \newcommand{\ForzaMod}{0}
+\newcommand{\DestrezzaVal}{10}     \newcommand{\DestrezzaMod}{0}
+\newcommand{\CostituzioneVal}{10}  \newcommand{\CostituzioneMod}{0}
+\newcommand{\IntelligenzaVal}{10}  \newcommand{\IntelligenzaMod}{0}
+\newcommand{\SaggezzaVal}{10}      \newcommand{\SaggezzaMod}{0}
+\newcommand{\CarismaVal}{10}       \newcommand{\CarismaMod}{0}
+
+% --- Combattimento e Statistiche ---
+\newcommand{\Ispirazione}{0}
+\newcommand{\BonusCompetenza}{+2}
+\newcommand{\PercezionePassiva}{10}
+\newcommand{\ClasseArmatura}{10}
+\newcommand{\Iniziativa}{0}
+\newcommand{\Velocita}{9 m}
+\newcommand{\PFMassimi}{10}
+\newcommand{\PFAttuali}{10}
+\newcommand{\PFTemporanei}{0}
+\newcommand{\DadiVitaTotale}{1d8}
+\newcommand{\DadiVitaAttuali}{1}
+
+% --- Tiri Salvezza (Valore e competenza: 1 = pallino pieno, 0 = vuoto) ---
+\newcommand{\TSForza}{0}        \newcommand{\TSForzaProf}{0}
+\newcommand{\TSDestrezza}{0}    \newcommand{\TSDestrezzaProf}{0}
+\newcommand{\TSCostituzione}{0} \newcommand{\TSCostituzioneProf}{0}
+\newcommand{\TSIntelligenza}{0} \newcommand{\TSIntelligenzaProf}{0}
+\newcommand{\TSSaggezza}{0}     \newcommand{\TSSaggezzaProf}{0}
+\newcommand{\TSCarisma}{0}      \newcommand{\TSCarismaProf}{0}
+
+% --- Abilità (Valore e competenza: 1 = pallino pieno, 0 = vuoto) ---
+\newcommand{\AbAcrobazia}{0}      \newcommand{\AbAcrobaziaProf}{0}
+\newcommand{\AbAddAnimali}{0}     \newcommand{\AbAddAnimaliProf}{0}
+\newcommand{\AbArcano}{0}         \newcommand{\AbArcanoProf}{0}
+\newcommand{\AbAtletica}{0}       \newcommand{\AbAtleticaProf}{0}
+\newcommand{\AbFurtivita}{0}      \newcommand{\AbFurtivitaProf}{0}
+\newcommand{\AbIndagare}{0}       \newcommand{\AbIndagareProf}{0}
+\newcommand{\AbInganno}{0}        \newcommand{\AbIngannoProf}{0}
+\newcommand{\AbIntimidire}{0}     \newcommand{\AbIntimidireProf}{0}
+\newcommand{\AbIntrattenere}{0}   \newcommand{\AbIntrattenereProf}{0}
+\newcommand{\AbIntuizione}{0}     \newcommand{\AbIntuizioneProf}{0}
+\newcommand{\AbMedicina}{0}       \newcommand{\AbMedicinaProf}{0}
+\newcommand{\AbNatura}{0}         \newcommand{\AbNaturaProf}{0}
+\newcommand{\AbPercezione}{0}     \newcommand{\AbPercezioneProf}{0}
+\newcommand{\AbPersuasione}{0}    \newcommand{\AbPersuasioneProf}{0}
+\newcommand{\AbRapidita}{0}       \newcommand{\AbRapiditaProf}{0}
+\newcommand{\AbReligione}{0}      \newcommand{\AbReligioneProf}{0}
+\newcommand{\AbSopravvivenza}{0}  \newcommand{\AbSopravvivenzaProf}{0}
+\newcommand{\AbStoria}{0}         \newcommand{\AbStoriaProf}{0}
+
+% --- Monete ---
+\newcommand{\MoneteMR}{0}
+\newcommand{\MoneteMA}{0}
+\newcommand{\MoneteME}{0}
+\newcommand{\MoneteMO}{0}
+\newcommand{\MoneteMP}{0}
+
+% --- Testi Narrativi (Si adattano automaticamente all'altezza del box!) ---
+\newcommand{\AltreCompetenze}{
+    \textbf{Linguaggi:} Comune.\\[2pt]
+    \textbf{Armature e Armi:} Nessuna.\\[2pt]
+    \textbf{Strumenti:} Nessuno.
+}
+
+\newcommand{\TrattiCaratteriali}{
+    Inserisci qui i tratti caratteriali del personaggio.
+}
+
+\newcommand{\Ideali}{
+    \textbf{Ideale:} descrivi qui l'ideale principale del personaggio.
+}
+
+\newcommand{\Legami}{
+    \textbf{Legame:} descrivi qui i legami importanti con persone, luoghi o oggetti.
+}
+
+\newcommand{\Difetti}{
+    \textbf{Difetto:} descrivi qui le debolezze o i difetti del personaggio.
+}
+
+\newcommand{\Equipaggiamento}{
+    \begin{itemize}[leftmargin=9pt, itemsep=1.5pt, topsep=2pt]
+        \item Oggetto 1
+        \item Oggetto 2
+        \item Oggetto 3
+    \end{itemize}
+}
+
+\newcommand{\PrivilegiTratti}{
+    \begin{itemize}[leftmargin=9pt, itemsep=2.5pt, topsep=2pt]
+        \item \textbf{Tratto Razziale:} descrizione del privilegio o tratto.
+        \item \textbf{Privilegio di Classe:} descrizione del privilegio di classe.
+    \end{itemize}
+}
+
+% --- Dati Pagina 2 & 3 ---
+\newcommand{\Eta}{---}
+\newcommand{\Altezza}{---}
+\newcommand{\Peso}{---}
+\newcommand{\Occhi}{---}
+\newcommand{\Carnagione}{---}
+\newcommand{\Capelli}{---}
+\newcommand{\AlleatiOrganizzazioni}{\textit{Nessun alleato o organizzazione registrata.}}
+\newcommand{\TrattiAggiuntivi}{\textit{Nessun tratto aggiuntivo.}}
+\newcommand{\StoriaPersonaggio}{Scrivi qui il background e la storia del tuo personaggio.}
+\newcommand{\Tesoro}{Elenca qui oggetti preziosi, cimeli o tesori accumulati.}
+
+\newcommand{\ClasseIncantatore}{Classe}
+\newcommand{\CaratteristicaInc}{Caratteristica}
+\newcommand{\CDIncantesimi}{10}
+\newcommand{\BonusAttaccoInc}{+0}
+
+% ==============================================================================
+% MACRO GRAFICHE PER STATISTICHE E ABILITÀ
+% ==============================================================================
+\newcommand{\statcard}[3]{
+    \begin{tikzpicture}
+        \node[draw=black, line width=0.8pt, rounded corners=4pt, fill=white, minimum width=1.65cm, minimum height=1.75cm] (box) at (0,0) {};
+        \node[font=\bfseries\sffamily\fontsize{5.5}{6}\selectfont, text=dndred] at (0, 0.68) {#1};
+        \node[font=\bfseries\fontsize{14}{16}\selectfont] at (0, 0.08) {#2};
+        \node[draw=black, line width=0.8pt, fill=dndparchment, ellipse, minimum width=0.95cm, minimum height=0.48cm, font=\bfseries\small] at (0, -0.78) {#3};
+    \end{tikzpicture}
+}
+
+\newcommand{\skillline}[3]{%
+    \tikz[baseline=-0.5ex]{
+        \ifnum#3=1
+            \draw[fill=dndred, draw=black, line width=0.6pt] (0,0) circle (2.2pt);
+        \else
+            \draw[fill=white, draw=black, line width=0.6pt] (0,0) circle (2.2pt);
+        \fi
+    }\hspace{3pt}\textbf{\scriptsize #2}\hspace{4pt}{\scriptsize #1}\par\vspace{1.2pt}%
+}
+
+\newcommand{\spellbox}[2]{
+    \begin{tcolorbox}[dndpanel={Livello #1 -- Incantesimi}, top=3pt, bottom=10pt]
+        \scriptsize\sffamily\textbf{Slot Totali:} \hrulefill \quad \textbf{Slot Spesi:} \hrulefill \par\vspace{3pt}
+        \foreach \i in {1,...,#2} {
+            \tikz[baseline=-0.5ex]\draw (0,0) circle (2pt); \hrulefill\par\vspace{2pt}
+        }
+    \end{tcolorbox}
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\columnsep}{0.015\textwidth}
+
+\begin{document}
+
+% ==============================================================================
+% INTESTAZIONE PAGINA 1
+% ==============================================================================
+\begin{tcolorbox}[enhanced, colback=dndparchment, colframe=dndred, boxrule=1pt, arc=4pt, left=6pt, right=6pt, top=5pt, bottom=5pt, after skip=6pt]
+    \begin{tabularx}{\textwidth}{@{} >{\hsize=1.35\hsize}X | >{\hsize=0.9\hsize}X >{\hsize=0.9\hsize}X >{\hsize=0.85\hsize}X @{}}
+        \multirow{2}{*}{%
+            \begin{minipage}[c]{\linewidth}
+                {\sffamily\bfseries\fontsize{6}{7}\selectfont\color{dndred} DUNGEONS \& DRAGONS\textsuperscript{\textregistered}}\\[1pt]
+                {\bfseries\large \NomePersonaggio}\\[1pt]
+                {\sffamily\fontsize{5.5}{6}\selectfont\color{gray} NOME PERSONAGGIO}
+            \end{minipage}
+        } & 
+        \textbf{\small \ClasseLivello}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} CLASSE \& LIVELLO} & 
+        \textbf{\small \Background}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} BACKGROUND} & 
+        \textbf{\small \NomeGiocatore}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} NOME GIOCATORE} \\[6pt]
+        \cline{2-4} & 
+        \textbf{\small \Razza}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} RAZZA} & 
+        \textbf{\small \Allineamento}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} ALLINEAMENTO} & 
+        \textbf{\small \PuntiEsperienza}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} PUNTI ESPERIENZA} \\
+    \end{tabularx}
+\end{tcolorbox}
+
+% ==============================================================================
+% CORPO PRINCIPALE A 3 COLONNE ELASTICHE CON SALTO PAGINA NATURALE (MULTICOL)
+% ==============================================================================
+\begin{multicols*}{3}
+
+% --- COLONNA 1: CARATTERISTICHE, TS, ABILITÀ ---
+    \begin{tabularx}{\linewidth}{@{} >{\centering\arraybackslash}p{1.75cm} X @{}}
+        % Sottocolonna 1A: 6 Caratteristiche
+        \begin{minipage}[t]{\linewidth}
+            \centering
+            \statcard{FORZA}{\ForzaVal}{\ForzaMod}\\[3pt]
+            \statcard{DESTREZZA}{\DestrezzaVal}{\DestrezzaMod}\\[3pt]
+            \statcard{COSTITUZIONE}{\CostituzioneVal}{\CostituzioneMod}\\[3pt]
+            \statcard{INTELLIGENZA}{\IntelligenzaVal}{\IntelligenzaMod}\\[3pt]
+            \statcard{SAGGEZZA}{\SaggezzaVal}{\SaggezzaMod}\\[3pt]
+            \statcard{CARISMA}{\CarismaVal}{\CarismaMod}
+        \end{minipage}
+        &
+        % Sottocolonna 1B: Ispirazione, Competenza, TS, Abilità
+        \begin{minipage}[t]{\linewidth}
+            \begin{tcolorbox}[enhanced, colback=white, colframe=black, boxrule=0.8pt, arc=3pt, left=4pt, right=4pt, top=3pt, bottom=3pt, after skip=3pt]
+                \textbf{\small \Ispirazione} \hfill {\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} ISPIRAZIONE}
+            \end{tcolorbox}
+            \begin{tcolorbox}[enhanced, colback=white, colframe=black, boxrule=0.8pt, arc=3pt, left=4pt, right=4pt, top=3pt, bottom=3pt, after skip=4pt]
+                \textbf{\small \BonusCompetenza} \hfill {\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} BONUS COMP.}
+            \end{tcolorbox}
+
+            \begin{tcolorbox}[dndpanel={Tiri Salvezza}, left=4pt, right=4pt, top=4pt, bottom=11pt]
+                \skillline{Forza}{\TSForza}{\TSForzaProf}
+                \skillline{Destrezza}{\TSDestrezza}{\TSDestrezzaProf}
+                \skillline{Costituzione}{\TSCostituzione}{\TSCostituzioneProf}
+                \skillline{Intelligenza}{\TSIntelligenza}{\TSIntelligenzaProf}
+                \skillline{Saggezza}{\TSSaggezza}{\TSSaggezzaProf}
+                \skillline{Carisma}{\TSCarisma}{\TSCarismaProf}
+            \end{tcolorbox}
+
+            \begin{tcolorbox}[dndpanel={Abilità}, left=4pt, right=4pt, top=4pt, bottom=11pt]
+                \skillline{Acrobazia (Des)}{\AbAcrobazia}{\AbAcrobaziaProf}
+                \skillline{Add. Animali (Sag)}{\AbAddAnimali}{\AbAddAnimaliProf}
+                \skillline{Arcano (Int)}{\AbArcano}{\AbArcanoProf}
+                \skillline{Atletica (For)}{\AbAtletica}{\AbAtleticaProf}
+                \skillline{Furtività (Des)}{\AbFurtivita}{\AbFurtivitaProf}
+                \skillline{Indagare (Int)}{\AbIndagare}{\AbIndagareProf}
+                \skillline{Inganno (Car)}{\AbInganno}{\AbIngannoProf}
+                \skillline{Intimidire (Car)}{\AbIntimidire}{\AbIntimidireProf}
+                \skillline{Intrattenere (Car)}{\AbIntrattenere}{\AbIntrattenereProf}
+                \skillline{Intuizione (Sag)}{\AbIntuizione}{\AbIntuizioneProf}
+                \skillline{Medicina (Sag)}{\AbMedicina}{\AbMedicinaProf}
+                \skillline{Natura (Int)}{\AbNatura}{\AbNaturaProf}
+                \skillline{Percezione (Sag)}{\AbPercezione}{\AbPercezioneProf}
+                \skillline{Persuasione (Car)}{\AbPersuasione}{\AbPersuasioneProf}
+                \skillline{Rapidità Mano (Des)}{\AbRapidita}{\AbRapiditaProf}
+                \skillline{Religione (Int)}{\AbReligione}{\AbReligioneProf}
+                \skillline{Sopravvivenza (Sag)}{\AbSopravvivenza}{\AbSopravvivenzaProf}
+                \skillline{Storia (Int)}{\AbStoria}{\AbStoriaProf}
+            \end{tcolorbox}
+        \end{minipage}
+    \end{tabularx}
+
+    \begin{tcolorbox}[enhanced, colback=white, colframe=black, boxrule=0.8pt, arc=3pt, left=5pt, right=5pt, top=4pt, bottom=4pt, before skip=2pt, after skip=4pt]
+        \textbf{\normalsize \PercezionePassiva} \hfill {\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} SAGGEZZA (PERCEZIONE) PASSIVA}
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Altre Competenze \& Linguaggi}]
+        \footnotesize \AltreCompetenze
+    \end{tcolorbox}
+
+\columnbreak
+
+% --- COLONNA 2: COMBATTIMENTO, ATTACCHI, EQUIPAGGIAMENTO ---
+    % Blocco Combattimento
+    \begin{tcolorbox}[enhanced, colback=dndgray!55, colframe=black, boxrule=0.8pt, arc=4pt, left=4pt, right=4pt, top=4pt, bottom=4pt, after skip=4pt]
+        \begin{tabularx}{\linewidth}{@{} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X @{}}
+            \fcolorbox{black}{white}{\parbox{1.45cm}{\centering\vspace{2pt}\textbf{\large \ClasseArmatura}\\[2pt]{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} CA}\vspace{1pt}}} &
+            \fcolorbox{black}{white}{\parbox{1.45cm}{\centering\vspace{2pt}\textbf{\large \Iniziativa}\\[2pt]{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} INIZIATIVA}\vspace{1pt}}} &
+            \fcolorbox{black}{white}{\parbox{1.45cm}{\centering\vspace{2pt}\textbf{\normalsize \Velocita}\\[2pt]{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} VELOCITÀ}\vspace{1pt}}}
+        \end{tabularx}
+
+        \begin{tcolorbox}[dndpanel={Punti Ferita Attuali}, before skip=4pt, after skip=3pt]
+            {\sffamily\fontsize{6}{7}\selectfont\color{gray} Massimo Punti Ferita:} \textbf{\footnotesize \PFMassimi}\\[4pt]
+            \centering\textbf{\Large \PFAttuali}\vspace{2pt}
+        \end{tcolorbox}
+
+        \begin{tcolorbox}[dndpanel={Punti Ferita Temporanei}, before skip=2pt, after skip=3pt]
+            \centering\textbf{\large \PFTemporanei}\vspace{2pt}
+        \end{tcolorbox}
+
+        \begin{tabularx}{\linewidth}{@{} X X @{}}
+            \begin{tcolorbox}[dndpanel={Dadi Vita}, before skip=0pt, after skip=0pt]
+                {\sffamily\fontsize{6}{7}\selectfont\color{gray} Tot:} \textbf{\scriptsize \DadiVitaTotale}\\[2pt]
+                \centering\textbf{\normalsize \DadiVitaAttuali}
+            \end{tcolorbox} &
+            \begin{tcolorbox}[dndpanel={TS Contro Morte}, before skip=0pt, after skip=0pt, left=3pt, right=3pt]
+                {\sffamily\bfseries\fontsize{5}{6}\selectfont SUCCESSI} \hfill $\circ-\circ-\circ$\\[2pt]
+                {\sffamily\bfseries\fontsize{5}{6}\selectfont FALLIMENTI} \hfill $\circ-\circ-\circ$
+            \end{tcolorbox}
+        \end{tabularx}
+    \end{tcolorbox}
+
+    % Attacchi & Incantesimi
+    \begin{tcolorbox}[dndpanel={Attacchi \& Incantesimi}]
+        \scriptsize
+        \begin{tabularx}{\linewidth}{@{} X c r @{}}
+            \textbf{\color{dndred} NOME} & \textbf{\color{dndred} ATT.} & \textbf{\color{dndred} DANNI/TIPO} \\
+            \hline
+            \rule{0pt}{10pt} & & \\
+            \rule{0pt}{10pt} & & \\
+            \rule{0pt}{10pt} & & \\
+        \end{tabularx}
+    \end{tcolorbox}
+
+    % Equipaggiamento (Si espande dinamicamente e continua senza tagliarsi!)
+    \begin{tcolorbox}[dndpanel={Equipaggiamento}]
+        \begin{center}
+            \scriptsize\sffamily
+            \fbox{\textbf{MR:} \MoneteMR} \fbox{\textbf{MA:} \MoneteMA} \fbox{\textbf{ME:} \MoneteME} \fbox{\textbf{MO:} \MoneteMO} \fbox{\textbf{MP:} \MoneteMP}
+        \end{center}
+        \vspace{2pt}
+        \footnotesize \Equipaggiamento
+    \end{tcolorbox}
+
+\columnbreak
+
+% --- COLONNA 3: PERSONALITÀ & PRIVILEGI (ELASTICI) ---
+    \begin{tcolorbox}[dndgraypanel={Tratti Caratteriali}]
+        \footnotesize \TrattiCaratteriali
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndgraypanel={Ideali}]
+        \footnotesize \Ideali
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndgraypanel={Legami}]
+        \footnotesize \Legami
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndgraypanel={Difetti}]
+        \footnotesize \Difetti
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Privilegi \& Tratti}]
+        \footnotesize \PrivilegiTratti
+    \end{tcolorbox}
+
+\end{multicols*}
+
+\newpage
+
+% ==============================================================================
+% PAGINA 2: ASPETTO, STORIA, ALLEATI & TESORO (RIQUADRI ELASTICI)
+% ==============================================================================
+\begin{tcolorbox}[enhanced, colback=dndparchment, colframe=dndred, boxrule=1pt, arc=4pt, left=6pt, right=6pt, top=5pt, bottom=5pt, after skip=6pt]
+    \begin{tabularx}{\textwidth}{@{} >{\hsize=1.3\hsize}X | >{\hsize=0.9\hsize}X >{\hsize=0.9\hsize}X >{\hsize=0.9\hsize}X @{}}
+        \multirow{2}{*}{%
+            \begin{minipage}[c]{\linewidth}
+                {\bfseries\large \NomePersonaggio}\\[1pt]
+                {\sffamily\fontsize{5.5}{6}\selectfont\color{gray} NOME PERSONAGGIO}
+            \end{minipage}
+        } & 
+        \textbf{\small \Eta}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} ETÀ} & 
+        \textbf{\small \Altezza}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} ALTEZZA} & 
+        \textbf{\small \Peso}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} PESO} \\[6pt]
+        \cline{2-4} & 
+        \textbf{\small \Occhi}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} OCCHI} & 
+        \textbf{\small \Carnagione}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} CARNAGIONE} & 
+        \textbf{\small \Capelli}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} CAPELLI} \\
+    \end{tabularx}
+\end{tcolorbox}
+
+\begin{multicols*}{2}
+    \begin{tcolorbox}[dndpanel={Aspetto}, height=7.5cm]
+        \centering
+        % Decommenta la riga seguente e inserisci il percorso della tua immagine:
+        % \includegraphics[width=\linewidth, height=6.2cm, keepaspectratio]{immagine_personaggio.jpg}
+        \vspace{2.5cm}
+        {\sffamily\scriptsize\color{gray} [Inserisci qui l'immagine del personaggio]}
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Storia}]
+        \footnotesize \StoriaPersonaggio
+    \end{tcolorbox}
+
+\columnbreak
+
+    \begin{tcolorbox}[dndpanel={Alleati \& Organizzazioni}]
+        \begin{tabularx}{\linewidth}{@{} X p{4.2cm} @{}}
+            \footnotesize \AlleatiOrganizzazioni &
+            \begin{tcolorbox}[dndpanel={Simbolo}, height=4.5cm, before skip=0pt, after skip=0pt]
+                {\sffamily\fontsize{5.5}{6}\selectfont\color{gray} NOME:}
+            \end{tcolorbox}
+        \end{tabularx}
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Tratti \& Privilegi Aggiuntivi}]
+        \footnotesize \TrattiAggiuntivi
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Tesoro}]
+        \footnotesize \Tesoro
+    \end{tcolorbox}
+\end{multicols*}
+
+\newpage
+
+% ==============================================================================
+% PAGINA 3: INCANTESIMI
+% ==============================================================================
+\begin{tcolorbox}[enhanced, colback=dndparchment, colframe=dndred, boxrule=1pt, arc=4pt, left=6pt, right=6pt, top=5pt, bottom=5pt, after skip=6pt]
+    \begin{tabularx}{\textwidth}{@{} >{\hsize=1.3\hsize}X | >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X @{}}
+        \begin{minipage}[c]{\linewidth}
+            {\bfseries\large \ClasseIncantatore}\\[1pt]
+            {\sffamily\fontsize{5.5}{6}\selectfont\color{gray} CLASSE DA INCANTATORE}
+        \end{minipage} &
+        \textbf{\normalsize \CaratteristicaInc}\newline{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} CARATTERISTICA INC.} &
+        \textbf{\large \CDIncantesimi}\newline{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} CD TIRO SALVEZZA} &
+        \textbf{\large \BonusAttaccoInc}\newline{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} BONUS ATTACCO}
+    \end{tabularx}
+\end{tcolorbox}
+
+\begin{multicols}{3}
+    \begin{tcolorbox}[dndgraypanel={Livello 0 -- Trucchetti}, top=4pt, bottom=10pt]
+        \foreach \i in {1,...,8} {
+            \hrulefill\par\vspace{3pt}
+        }
+    \end{tcolorbox}
+
+    \spellbox{1}{11}
+    \spellbox{2}{11}
+    \spellbox{3}{11}
+    \spellbox{4}{11}
+    \spellbox{5}{10}
+    \spellbox{6}{8}
+    \spellbox{7}{8}
+    \spellbox{8}{6}
+    \spellbox{9}{6}
+\end{multicols}
+
+\newpage
+
+% ==============================================================================
+% PAGINA 4: GALLERIA DEGLI ASPETTI / VARIANTI (OPZIONALE)
+% ==============================================================================
+\begin{tcolorbox}[dndpanel={Galleria degli Aspetti}]
+    \centering
+    % --- PRIMA RIGA: 2 FOTO ORIZZONTALI ---
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=4.2cm, keepaspectratio]{variante1.jpg}
+        \vspace{2cm}
+        {\sffamily\scriptsize\color{gray} [Immagine 1]}
+        \vspace{2cm}
+        \par
+        {\footnotesize\textit{Variante / Aspetto 1}}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=4.2cm, keepaspectratio]{variante2.jpg}
+        \vspace{2cm}
+        {\sffamily\scriptsize\color{gray} [Immagine 2]}
+        \vspace{2cm}
+        \par
+        {\footnotesize\textit{Variante / Aspetto 2}}
+    \end{minipage}
+
+    \vspace{15pt}
+
+    % --- SECONDA RIGA: 3 FOTO VERTICALI ---
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]{variante3.jpg}
+        \vspace{2.5cm}
+        {\sffamily\scriptsize\color{gray} [Immagine 3]}
+        \vspace{2.5cm}
+        \par
+        {\footnotesize\textbf{Variante / Aspetto 3}}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]{variante4.jpg}
+        \vspace{2.5cm}
+        {\sffamily\scriptsize\color{gray} [Immagine 4]}
+        \vspace{2.5cm}
+        \par
+        {\footnotesize\textbf{Variante / Aspetto 4}}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]{variante5.jpg}
+        \vspace{2.5cm}
+        {\sffamily\scriptsize\color{gray} [Immagine 5]}
+        \vspace{2.5cm}
+        \par
+        {\footnotesize\textbf{Variante / Aspetto 5}}
+    \end{minipage}
+\end{tcolorbox}
+
+\end{document}
