@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&D 5e - LaTeX Sheet Builder</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JSZip per generare l'archivio pronto per Overleaf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Google Fonts ispirati ai manuali di D&D 5e (Titoli stile Nodesto/Mrs Eaves e testo serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dnd: {
+                            red: '#7D1D1D',
+                            redDark: '#581111',
+                            gold: '#B89855',
+                            parchment: '#FBF9F3',
+                            paper: '#F3EFE4',
+                            ink: '#1E1B18'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Cinzel', 'serif'],
+                        serif: ['Crimson Pro', 'Georgia', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stile pergamena e dettagli minimali D&D */
+        body {
+            background-color: #F3EFE4;
+            color: #1E1B18;
+            background-image: radial-gradient(#d8d0be 0.75px, transparent 0.75px);
+            background-size: 20px 20px;
+        }
+        .dnd-card {
+            background-color: #FBF9F3;
+            border: 1px solid #D5CCB8;
+            box-shadow: 0 2px 8px rgba(30, 27, 24, 0.05);
+        }
+        .dnd-input {
+            background-color: #FFFFFF;
+            border: 1px solid #C8BFA8;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .dnd-input:focus {
+            outline: none;
+            border-color: #7D1D1D;
+            box-shadow: 0 0 0 2px rgba(125, 29, 29, 0.15);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F3EFE4; }
+        ::-webkit-scrollbar-thumb { background: #B89855; border-radius: 3px; }
+    </style>
+</head>
+<body class="font-serif antialiased min-h-screen flex flex-col">
+
+    <!-- Header Fisso -->
+    <header class="bg-dnd-red text-dnd-parchment border-b-2 border-dnd-gold sticky top-0 z-30 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider uppercase flex items-center gap-2">
+                    <svg class="w-5 h-5 text-dnd-gold shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.5 3.6L12 11.5 5.5 7.9 12 4.3zM5 9.8l6 3.3v6.6l-6-3.3V9.8zm8 9.9v-6.6l6-3.3v6.6l-6 3.3z"/>
+                    </svg>
+                    <span>D&D 5e <span class="text-dnd-gold">LaTeX</span> Builder</span>
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Selettore Lingua Template -->
+                <div class="flex bg-dnd-redDark p-1 rounded-lg border border-dnd-gold/40 font-sans text-xs">
+                    <button type="button" id="btn-lang-it" onclick="setLanguage('it')" class="px-2.5 py-1 rounded font-semibold bg-dnd-gold text-dnd-ink transition">
+                        IT
+                    </button>
+                    <button type="button" id="btn-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded font-semibold text-dnd-parchment/80 hover:text-white transition">
+                        EN
+                    </button>
+                </div>
+
+                <!-- Bottone Esporta ZIP -->
+                <button type="button" onclick="exportZip()" id="btn-export" class="font-sans text-xs sm:text-sm font-semibold bg-dnd-gold hover:bg-amber-500 text-dnd-ink px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5 active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span data-i18n="exportBtn">Esporta ZIP</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner di stato caricamento template -->
+    <div id="status-banner" class="hidden max-w-4xl mx-auto w-full px-4 pt-3">
+        <div id="status-box" class="rounded-lg px-4 py-2.5 text-sm font-sans flex items-center justify-between gap-2 border">
+            <span id="status-text"></span>
+            <label id="fallback-upload-label" class="hidden cursor-pointer underline font-semibold text-xs shrink-0">
+                Carica .tex manualmente
+                <input type="file" accept=".tex" class="hidden" onchange="handleManualTexUpload(event)">
+            </label>
+        </div>
+    </div>
+
+    <!-- Navigazione Tab (Mobile-friendly) -->
+    <nav class="max-w-4xl mx-auto w-full px-4 pt-4">
+        <div class="flex overflow-x-auto gap-1.5 pb-1 font-display text-xs sm:text-sm font-bold tracking-wide">
+            <button type="button" onclick="switchTab('tab-core')" id="nav-tab-core" class="tab-btn px-4 py-2.5 rounded-t-lg border-t border-x border-dnd-red bg-dnd-parchment text-dnd-red whitespace-nowrap">
+                1. Base & Combattimento
+            </button>
+            <button type="button" onclick="switchTab('tab-skills')" id="nav-tab-skills" class="tab-btn px-4 py-2.5 rounded-t-lg border-t border-x border-transparent bg-dnd-paper/70 text-stone-600 hover:text-dnd-red whitespace-nowrap">
+                2. TS & Abilità
+            </button>
+            <button type="button" onclick="switchTab('tab-bio')" id="nav-tab-bio" class="tab-btn px-4 py-2.5 rounded-t-lg border-t border-x border-transparent bg-dnd-paper/70 text-stone-600 hover:text-dnd-red whitespace-nowrap">
+                3. Storia, Tratti & Oggetti
+            </button>
+            <button type="button" onclick="switchTab('tab-media')" id="nav-tab-media" class="tab-btn px-4 py-2.5 rounded-t-lg border-t border-x border-transparent bg-dnd-paper/70 text-stone-600 hover:text-dnd-red whitespace-nowrap">
+                4. Immagini & Magia
+            </button>
+        </div>
+    </nav>
+
+    <!-- Contenuto Principale -->
+    <main class="max-w-4xl mx-auto w-full px-4 pb-12 flex-1">
+        <form id="sheet-form" class="dnd-card rounded-b-xl rounded-tr-xl p-4 sm:p-6 space-y-6">
+
+            <!-- ================= TAB 1: BASE & COMBATTIMENTO ================= -->
+            <section id="tab-core" class="tab-content space-y-6">
+                <div>
+                    <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-3 uppercase">Identità del Personaggio</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2 md:col-span-1">
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Nome Personaggio</label>
+                            <input type="text" id="CharacterName" placeholder="Es. Thorin Scudodiquercia" class="dnd-input w-full rounded-lg px-3 py-2 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Classe & Livello</label>
+                            <input type="text" id="ClassLevel" placeholder="Es. Guerriero 3" class="dnd-input w-full rounded-lg px-3 py-2 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Background</label>
+                            <input type="text" id="Background" placeholder="Es. Soldato" class="dnd-input w-full rounded-lg px-3 py-2 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Razza</label>
+                            <input type="text" id="Race" placeholder="Es. Nano delle Montagne" class="dnd-input w-full rounded-lg px-3 py-2 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Allineamento</label>
+                            <input type="text" id="Alignment" placeholder="Es. Legale Buono" class="dnd-input w-full rounded-lg px-3 py-2 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Nome Giocatore / PE</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="PlayerName" placeholder="Giocatore" class="dnd-input w-full rounded-lg px-2.5 py-2 text-sm">
+                                <input type="text" id="ExperiencePoints" value="0" placeholder="PE" class="dnd-input w-full rounded-lg px-2.5 py-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caratteristiche Principali -->
+                <div>
+                    <div class="flex items-center justify-between border-b border-dnd-red/30 pb-1 mb-3">
+                        <h2 class="font-display text-base font-bold text-dnd-red uppercase">Caratteristiche</h2>
+                        <span class="text-xs font-sans text-stone-500">I modificatori si aggiornano in automatico</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3" id="abilities-grid">
+                        <!-- Generato da JS -->
+                    </div>
+                </div>
+
+                <!-- Combattimento e Punti Ferita -->
+                <div>
+                    <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-3 uppercase">Combattimento & Statistiche</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Bonus Competenza</label>
+                            <input type="text" id="ProficiencyBonus" value="+2" oninput="recalculateAll()" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Classe Armatura (CA)</label>
+                            <input type="text" id="ArmorClass" value="10" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Iniziativa</label>
+                            <input type="text" id="Initiative" value="+0" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Velocità</label>
+                            <input type="text" id="Speed" value="9 m" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">PF Massimi</label>
+                            <input type="text" id="MaxHP" value="10" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">PF Attuali</label>
+                            <input type="text" id="CurrentHP" value="10" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">PF Temporanei</label>
+                            <input type="text" id="TempHP" value="0" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Dadi Vita (Tot / Att)</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <input type="text" id="HitDiceTotal" value="1d8" class="dnd-input w-full rounded-lg px-2 py-2 text-center text-sm">
+                                <input type="text" id="HitDiceCurrent" value="1" class="dnd-input w-full rounded-lg px-2 py-2 text-center text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-2 gap-3 mt-3">
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Ispirazione</label>
+                            <input type="text" id="Inspiration" value="0" class="dnd-input w-full rounded-lg px-3 py-1.5 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Percezione Passiva</label>
+                            <input type="text" id="PassivePerception" value="10" class="dnd-input w-full rounded-lg px-3 py-1.5 text-base">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: TIRI SALVEZZA & ABILITÀ ================= -->
+            <section id="tab-skills" class="tab-content hidden space-y-6">
+                <div class="bg-amber-50/80 border border-dnd-gold/40 rounded-lg p-3 text-xs font-sans text-stone-700 flex items-center justify-between gap-2">
+                    <span>Spunta il pallino per aggiungere automaticamente il <strong>Bonus Competenza</strong>. Puoi anche modificare i numeri a mano.</span>
+                    <button type="button" onclick="recalculateAll(true)" class="px-2.5 py-1 bg-dnd-red text-white rounded font-semibold shrink-0 hover:bg-dnd-redDark">
+                        Ricalcola Tutto
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Tiri Salvezza -->
+                    <div>
+                        <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-3 uppercase">Tiri Salvezza</h2>
+                        <div id="saving-throws-list" class="space-y-2">
+                            <!-- Generato da JS -->
+                        </div>
+                    </div>
+
+                    <!-- Abilità -->
+                    <div class="md:col-span-2">
+                        <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-3 uppercase">Abilità</h2>
+                        <div id="skills-list" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                            <!-- Generato da JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 3: STORIA, TRATTI & EQUIPAGGIAMENTO ================= -->
+            <section id="tab-bio" class="tab-content hidden space-y-6">
+                <!-- Monete -->
+                <div>
+                    <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-3 uppercase">Borsello & Monete</h2>
+                    <div class="grid grid-cols-5 gap-2 sm:gap-3 text-center">
+                        <div>
+                            <label class="block text-xs font-sans font-bold text-stone-600 mb-1">MR / CP</label>
+                            <input type="text" id="CoinsCP" value="0" class="dnd-input w-full rounded-lg px-2 py-1.5 text-center font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-bold text-stone-600 mb-1">MA / SP</label>
+                            <input type="text" id="CoinsSP" value="0" class="dnd-input w-full rounded-lg px-2 py-1.5 text-center font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-bold text-stone-600 mb-1">ME / EP</label>
+                            <input type="text" id="CoinsEP" value="0" class="dnd-input w-full rounded-lg px-2 py-1.5 text-center font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-bold text-amber-700 mb-1">MO / GP</label>
+                            <input type="text" id="CoinsGP" value="0" class="dnd-input w-full rounded-lg px-2 py-1.5 text-center font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-bold text-stone-600 mb-1">MP / PP</label>
+                            <input type="text" id="CoinsPP" value="0" class="dnd-input w-full rounded-lg px-2 py-1.5 text-center font-semibold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Equipaggiamento e Privilegi (Liste) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-display text-sm font-bold text-dnd-red uppercase mb-1">Equipaggiamento <span class="font-sans text-[11px] font-normal text-stone-500 normal-case">(1 riga = 1 oggetto elenco)</span></label>
+                        <textarea id="Equipment" rows="5" placeholder="Spada lunga&#10;Scudo di legno&#10;Zaino da esploratore" class="dnd-input w-full rounded-lg p-2.5 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block font-display text-sm font-bold text-dnd-red uppercase mb-1">Privilegi & Tratti <span class="font-sans text-[11px] font-normal text-stone-500 normal-case">(Usa "Titolo: descrizione")</span></label>
+                        <textarea id="FeaturesTraits" rows="5" placeholder="Scurovisione: Vedi al buio fino a 18m.&#10;Seconda Energia: Recuperi 1d10+livello PF." class="dnd-input w-full rounded-lg p-2.5 text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- Altre Competenze -->
+                <div>
+                    <label class="block font-display text-sm font-bold text-dnd-red uppercase mb-1">Altre Competenze & Linguaggi</label>
+                    <textarea id="OtherProficiencies" rows="3" placeholder="Linguaggi: Comune, Nanico&#10;Armi e Armature: Tutte le armature, scudi, armi semplici e da guerra." class="dnd-input w-full rounded-lg p-2.5 text-sm"></textarea>
+                </div>
+
+                <!-- Personalità -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-sans font-bold text-stone-700 uppercase mb-1">Tratti Caratteriali</label>
+                        <textarea id="PersonalityTraits" rows="2" class="dnd-input w-full rounded-lg p-2 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-sans font-bold text-stone-700 uppercase mb-1">Ideali</label>
+                        <textarea id="Ideals" rows="2" class="dnd-input w-full rounded-lg p-2 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-sans font-bold text-stone-700 uppercase mb-1">Legami</label>
+                        <textarea id="Bonds" rows="2" class="dnd-input w-full rounded-lg p-2 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-sans font-bold text-stone-700 uppercase mb-1">Difetti</label>
+                        <textarea id="Flaws" rows="2" class="dnd-input w-full rounded-lg p-2 text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- Dettagli Fisici e Storia -->
+                <div>
+                    <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-3 uppercase">Aspetto & Storia (Pagina 2)</h2>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3">
+                        <input type="text" id="Age" placeholder="Età" class="dnd-input rounded-lg px-2.5 py-1.5 text-sm">
+                        <input type="text" id="Height" placeholder="Altezza" class="dnd-input rounded-lg px-2.5 py-1.5 text-sm">
+                        <input type="text" id="Weight" placeholder="Peso" class="dnd-input rounded-lg px-2.5 py-1.5 text-sm">
+                        <input type="text" id="Eyes" placeholder="Occhi" class="dnd-input rounded-lg px-2.5 py-1.5 text-sm">
+                        <input type="text" id="Skin" placeholder="Carnagione" class="dnd-input rounded-lg px-2.5 py-1.5 text-sm">
+                        <input type="text" id="Hair" placeholder="Capelli" class="dnd-input rounded-lg px-2.5 py-1.5 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-sans font-bold text-stone-700 uppercase mb-1">Storia del Personaggio</label>
+                            <textarea id="CharacterBackstory" rows="4" class="dnd-input w-full rounded-lg p-2.5 text-sm"></textarea>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-sans font-bold text-stone-700 uppercase mb-1">Alleati & Organizzazioni</label>
+                                <textarea id="AlliesOrganizations" rows="2" class="dnd-input w-full rounded-lg p-2 text-sm"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-sans font-bold text-stone-700 uppercase mb-1">Tesoro & Tratti Aggiuntivi</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <textarea id="Treasure" rows="2" placeholder="Tesoro..." class="dnd-input w-full rounded-lg p-2 text-sm"></textarea>
+                                    <textarea id="AdditionalFeatures" rows="2" placeholder="Tratti extra..." class="dnd-input w-full rounded-lg p-2 text-sm"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 4: IMMAGINI & MAGIA ================= -->
+            <section id="tab-media" class="tab-content hidden space-y-6">
+                <!-- Immagine Principale -->
+                <div>
+                    <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-2 uppercase">Ritratto Personaggio (Pagina 2)</h2>
+                    <p class="text-xs font-sans text-stone-600 mb-3">Le immagini caricate verranno incluse automaticamente nello ZIP e decommentate nel codice LaTeX per Overleaf.</p>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 bg-white rounded-lg border border-stone-300">
+                        <div id="preview-main" class="w-24 h-24 rounded-lg bg-dnd-paper border border-dashed border-stone-400 flex items-center justify-center text-xs font-sans text-stone-400 overflow-hidden shrink-0">
+                            Nessuna
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <label class="inline-block cursor-pointer font-sans text-xs font-semibold bg-dnd-red text-white px-3 py-2 rounded-lg hover:bg-dnd-redDark transition">
+                                Scegli Immagine Principale
+                                <input type="file" accept="image/png, image/jpeg, image/jpg" class="hidden" onchange="handleImageUpload(event, 'main')">
+                            </label>
+                            <button type="button" id="remove-main" onclick="removeImage('main')" class="hidden ml-2 font-sans text-xs text-red-700 underline">Rimuovi</button>
+                            <p id="filename-main" class="text-xs font-sans text-stone-500">Formati supportati: JPG, PNG</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Galleria Varianti (Pagina 4) -->
+                <div>
+                    <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-2 uppercase">Galleria degli Aspetti / Varianti (Pagina 4)</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="variants-grid">
+                        <!-- Generato da JS per variante 1..5 -->
+                    </div>
+                </div>
+
+                <!-- Incantesimi (Pagina 3) -->
+                <div>
+                    <h2 class="font-display text-base font-bold text-dnd-red border-b border-dnd-red/30 pb-1 mb-3 uppercase">Statistiche Incantatore (Pagina 3)</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Classe Incantatore</label>
+                            <input type="text" id="SpellcastingClass" placeholder="Es. Mago" class="dnd-input w-full rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Caratteristica Inc.</label>
+                            <input type="text" id="SpellcastingAbility" placeholder="Es. Intelligenza" class="dnd-input w-full rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">CD Tiro Salvezza</label>
+                            <input type="text" id="SpellSaveDC" value="10" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-sans font-semibold text-stone-600 uppercase mb-1">Bonus Attacco Inc.</label>
+                            <input type="text" id="SpellAttackBonus" value="+0" class="dnd-input w-full rounded-lg px-3 py-2 text-center font-bold text-sm">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </form>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs font-sans text-stone-500 border-t border-stone-300/70">
+        Pronto per GitHub Pages &bull; Genera un pacchetto <code>.zip</code> compatibile con Overleaf (XeLaTeX / pdfLaTeX)
+    </footer>
+
+    <script>
+        // =========================================================================
+        // STATO GLOBALE E CONFIGURAZIONI
+        // =========================================================================
+        let currentLang = 'it';
+        let rawTemplates = { it: null, en: null };
+        const uploadedImages = {
+            main: null,      // { file, ext, zipName }
+            variant1: null,
+            variant2: null,
+            variant3: null,
+            variant4: null,
+            variant5: null
+        };
+
+        const ABILITIES = [
+            { id: 'Strength',     it: 'Forza',        en: 'Strength',     shortIt: 'FOR', shortEn: 'STR' },
+            { id: 'Dexterity',    it: 'Destrezza',    en: 'Dexterity',    shortIt: 'DES', shortEn: 'DEX' },
+            { id: 'Constitution', it: 'Costituzione', en: 'Constitution', shortIt: 'COS', shortEn: 'CON' },
+            { id: 'Intelligence', it: 'Intelligenza', en: 'Intelligence', shortIt: 'INT', shortEn: 'INT' },
+            { id: 'Wisdom',       it: 'Saggezza',     en: 'Wisdom',       shortIt: 'SAG', shortEn: 'WIS' },
+            { id: 'Charisma',     it: 'Carisma',      en: 'Charisma',     shortIt: 'CAR', shortEn: 'CHA' }
+        ];
+
+        const SKILLS = [
+            { id: 'Acrobatics',     ab: 'Dexterity',    it: 'Acrobazia (Des)',       en: 'Acrobatics (Dex)' },
+            { id: 'AnimalHandling', ab: 'Wisdom',       it: 'Add. Animali (Sag)',    en: 'Animal Handling (Wis)' },
+            { id: 'Arcana',         ab: 'Intelligence', it: 'Arcano (Int)',          en: 'Arcana (Int)' },
+            { id: 'Athletics',      ab: 'Strength',     it: 'Atletica (For)',        en: 'Athletics (Str)' },
+            { id: 'Deception',      ab: 'Charisma',     it: 'Inganno (Car)',         en: 'Deception (Cha)' },
+            { id: 'History',        ab: 'Intelligence', it: 'Storia (Int)',          en: 'History (Int)' },
+            { id: 'Insight',        ab: 'Wisdom',       it: 'Intuizione (Sag)',      en: 'Insight (Wis)' },
+            { id: 'Intimidation',   ab: 'Charisma',     it: 'Intimidire (Car)',      en: 'Intimidation (Cha)' },
+            { id: 'Investigation',  ab: 'Intelligence', it: 'Indagare (Int)',        en: 'Investigation (Int)' },
+            { id: 'Medicine',       ab: 'Wisdom',       it: 'Medicina (Sag)',        en: 'Medicine (Wis)' },
+            { id: 'Nature',         ab: 'Intelligence', it: 'Natura (Int)',          en: 'Nature (Int)' },
+            { id: 'Perception',     ab: 'Wisdom',       it: 'Percezione (Sag)',      en: 'Perception (Wis)' },
+            { id: 'Performance',    ab: 'Charisma',     it: 'Intrattenere (Car)',    en: 'Performance (Cha)' },
+            { id: 'Persuasion',     ab: 'Charisma',     it: 'Persuasione (Car)',     en: 'Persuasion (Cha)' },
+            { id: 'Religion',       ab: 'Intelligence', it: 'Religione (Int)',       en: 'Religion (Int)' },
+            { id: 'SleightOfHand',  ab: 'Dexterity',    it: 'Rapidità di Mano (Des)',en: 'Sleight of Hand (Dex)' },
+            { id: 'Stealth',        ab: 'Dexterity',    it: 'Furtività (Des)',       en: 'Stealth (Dex)' },
+            { id: 'Survival',       ab: 'Wisdom',       it: 'Sopravvivenza (Sag)',   en: 'Survival (Wis)' }
+        ];
+
+        // Mappatura tra ID interni (inglesi) e macro LaTeX italiane in template-it.tex
+        const IT_MACRO_MAP = {
+            CharacterName: 'NomePersonaggio',
+            ClassLevel: 'ClasseLivello',
+            Background: 'Background',
+            PlayerName: 'NomeGiocatore',
+            Race: 'Razza',
+            Alignment: 'Allineamento',
+            ExperiencePoints: 'PuntiEsperienza',
+
+            StrengthVal: 'ForzaVal',           StrengthMod: 'ForzaMod',
+            DexterityVal: 'DestrezzaVal',      DexterityMod: 'DestrezzaMod',
+            ConstitutionVal: 'CostituzioneVal',ConstitutionMod: 'CostituzioneMod',
+            IntelligenceVal: 'IntelligenzaVal',IntelligenceMod: 'IntelligenzaMod',
+            WisdomVal: 'SaggezzaVal',          WisdomMod: 'SaggezzaMod',
+            CharismaVal: 'CarismaVal',         CharismaMod: 'CarismaMod',
+
+            Inspiration: 'Ispirazione',
+            ProficiencyBonus: 'BonusCompetenza',
+            PassivePerception: 'PercezionePassiva',
+            ArmorClass: 'ClasseArmatura',
+            Initiative: 'Iniziativa',
+            Speed: 'Velocita',
+            MaxHP: 'PFMassimi',
+            CurrentHP: 'PFAttuali',
+            TempHP: 'PFTemporanei',
+            HitDiceTotal: 'DadiVitaTotale',
+            HitDiceCurrent: 'DadiVitaAttuali',
+
+            STStrength: 'TSForza',         STStrengthProf: 'TSForzaProf',
+            STDexterity: 'TSDestrezza',    STDexterityProf: 'TSDestrezzaProf',
+            STConstitution: 'TSCostituzione', STConstitutionProf: 'TSCostituzioneProf',
+            STIntelligence: 'TSIntelligenza', STIntelligenceProf: 'TSIntelligenzaProf',
+            STWisdom: 'TSSaggezza',        STWisdomProf: 'TSSaggezzaProf',
+            STCharisma: 'TSCarisma',       STCharismaProf: 'TSCarismaProf',
+
+            SkAcrobatics: 'AbAcrobazia',         SkAcrobaticsProf: 'AbAcrobaziaProf',
+            SkAnimalHandling: 'AbAddAnimali',    SkAnimalHandlingProf: 'AbAddAnimaliProf',
+            SkArcana: 'AbArcano',                SkArcanaProf: 'AbArcanoProf',
+            SkAthletics: 'AbAtletica',           SkAthleticsProf: 'AbAtleticaProf',
+            SkDeception: 'AbInganno',            SkDeceptionProf: 'AbIngannoProf',
+            SkHistory: 'AbStoria',               SkHistoryProf: 'AbStoriaProf',
+            SkInsight: 'AbIntuizione',           SkInsightProf: 'AbIntuizioneProf',
+            SkIntimidation: 'AbIntimidire',      SkIntimidireProf: 'AbIntimidireProf',
+            SkInvestigation: 'AbIndagare',       SkInvestigationProf: 'AbIndagareProf',
+            SkMedicine: 'AbMedicina',            SkMedicineProf: 'AbMedicinaProf',
+            SkNature: 'AbNatura',                SkNatureProf: 'AbNaturaProf',
+            SkPerception: 'AbPercezione',        SkPerceptionProf: 'AbPercezioneProf',
+            SkPerformance: 'AbIntrattenere',     SkPerformanceProf: 'AbIntrattenereProf',
+            SkPersuasion: 'AbPersuasione',       SkPersuasioneProf: 'AbPersuasioneProf',
+            SkReligion: 'AbReligione',           SkReligionProf: 'AbReligioneProf',
+            SkSleightOfHand: 'AbRapidita',       SkSleightOfHandProf: 'AbRapiditaProf',
+            SkStealth: 'AbFurtivita',            SkStealthProf: 'AbFurtivitaProf',
+            SkSurvival: 'AbSopravvivenza',       SkSurvivalProf: 'AbSopravvivenzaProf',
+
+            CoinsCP: 'MoneteMR',
+            CoinsSP: 'MoneteMA',
+            CoinsEP: 'MoneteME',
+            CoinsGP: 'MoneteMO',
+            CoinsPP: 'MoneteMP',
+
+            OtherProficiencies: 'AltreCompetenze',
+            PersonalityTraits: 'TrattiCaratteriali',
+            Ideals: 'Ideali',
+            Bonds: 'Legami',
+            Flaws: 'Difetti',
+            Equipment: 'Equipaggiamento',
+            FeaturesTraits: 'PrivilegiTratti',
+
+            Age: 'Eta',
+            Height: 'Altezza',
+            Weight: 'Peso',
+            Eyes: 'Occhi',
+            Skin: 'Carnagione',
+            Hair: 'Capelli',
+            AlliesOrganizations: 'AlleatiOrganizzazioni',
+            AdditionalFeatures: 'TrattiAggiuntivi',
+            CharacterBackstory: 'StoriaPersonaggio',
+            Treasure: 'Tesoro',
+
+            SpellcastingClass: 'ClasseIncantatore',
+            SpellcastingAbility: 'CaratteristicaInc',
+            SpellSaveDC: 'CDIncantesimi',
+            SpellAttackBonus: 'BonusAttaccoInc'
+        };
+        // Fix piccolo refuso chiave:
+        IT_MACRO_MAP.SkIntimidationProf = 'AbIntimidireProf';
+
+        // =========================================================================
+        // INIZIALIZZAZIONE INTERFACCIA
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAbilities();
+            renderSavingThrows();
+            renderSkills();
+            renderVariants();
+            loadTemplate('it');
+        });
+
+        function renderAbilities() {
+            const grid = document.getElementById('abilities-grid');
+            grid.innerHTML = ABILITIES.map(ab => `
+                <div class="bg-white border border-stone-300 rounded-xl p-2.5 text-center shadow-sm">
+                    <label class="block font-display text-xs font-bold text-dnd-red uppercase mb-1" data-ab-label="${ab.id}">
+                        ${currentLang === 'it' ? ab.it : ab.en}
+                    </label>
+                    <input type="number" id="${ab.id}Val" value="10" min="1" max="30"
+                        oninput="onAbilityChange('${ab.id}')"
+                        class="w-full text-center font-bold text-xl border-b border-stone-200 pb-1 mb-1.5 focus:outline-none focus:border-dnd-red">
+                    <input type="text" id="${ab.id}Mod" value="+0"
+                        oninput="recalculateAll()"
+                        class="w-14 mx-auto block text-center font-sans text-xs font-bold bg-dnd-parchment border border-stone-300 rounded-full py-0.5">
+                </div>
+            `).join('');
+        }
+
+        function renderSavingThrows() {
+            const list = document.getElementById('saving-throws-list');
+            list.innerHTML = ABILITIES.map(ab => `
+                <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-stone-200">
+                    <input type="checkbox" id="ST${ab.id}Prof" onchange="recalculateAll()" class="w-4 h-4 accent-dnd-red rounded cursor-pointer">
+                    <input type="text" id="ST${ab.id}" value="+0" class="w-11 text-center font-sans text-xs font-bold border border-stone-300 rounded py-0.5">
+                    <span class="text-sm" data-st-label="${ab.id}">${currentLang === 'it' ? ab.it : ab.en}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderSkills() {
+            const list = document.getElementById('skills-list');
+            list.innerHTML = SKILLS.map(sk => `
+                <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-stone-200">
+                    <input type="checkbox" id="Sk${sk.id}Prof" onchange="recalculateAll()" class="w-4 h-4 accent-dnd-red rounded cursor-pointer">
+                    <input type="text" id="Sk${sk.id}" value="+0" class="w-11 text-center font-sans text-xs font-bold border border-stone-300 rounded py-0.5">
+                    <span class="text-sm truncate" data-sk-label="${sk.id}">${currentLang === 'it' ? sk.it : sk.en}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderVariants() {
+            const grid = document.getElementById('variants-grid');
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const key = `variant${i}`;
+                html += `
+                    <div class="p-3 bg-white rounded-lg border border-stone-300 flex items-center gap-3">
+                        <div id="preview-${key}" class="w-14 h-14 rounded bg-dnd-paper border border-dashed border-stone-400 flex items-center justify-center text-[10px] font-sans text-stone-400 overflow-hidden shrink-0">
+                            Img ${i}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-sans font-semibold text-stone-700 mb-1">Variante ${i}</div>
+                            <label class="inline-block cursor-pointer font-sans text-[11px] font-semibold bg-stone-200 hover:bg-stone-300 text-stone-800 px-2.5 py-1 rounded transition">
+                                Carica
+                                <input type="file" accept="image/png, image/jpeg, image/jpg" class="hidden" onchange="handleImageUpload(event, '${key}')">
+                            </label>
+                            <button type="button" id="remove-${key}" onclick="removeImage('${key}')" class="hidden ml-1.5 font-sans text-[11px] text-red-700 underline">X</button>
+                            <div id="filename-${key}" class="text-[10px] font-sans text-stone-400 truncate mt-0.5">Nessun file</div>
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        // =========================================================================
+        // CALCOLO AUTOMATICO MODIFICATORI, TS E ABILITÀ
+        // =========================================================================
+        function formatMod(num) {
+            return num >= 0 ? `+${num}` : `${num}`;
+        }
+
+        function parseMod(str) {
+            const n = parseInt(String(str).replace('+', ''), 10);
+            return isNaN(n) ? 0 : n;
+        }
+
+        function onAbilityChange(abId) {
+            const val = parseInt(document.getElementById(`${abId}Val`).value, 10);
+            if (!isNaN(val)) {
+                const mod = Math.floor((val - 10) / 2);
+                document.getElementById(`${abId}Mod`).value = formatMod(mod);
+                if (abId === 'Dexterity') {
+                    document.getElementById('Initiative').value = formatMod(mod);
+                }
+            }
+            recalculateAll();
+        }
+
+        function recalculateAll() {
+            const profBonus = parseMod(document.getElementById('ProficiencyBonus').value);
+
+            // Aggiorna Tiri Salvezza
+            ABILITIES.forEach(ab => {
+                const mod = parseMod(document.getElementById(`${ab.id}Mod`).value);
+                const isProf = document.getElementById(`ST${ab.id}Prof`).checked;
+                document.getElementById(`ST${ab.id}`).value = formatMod(mod + (isProf ? profBonus : 0));
+            });
+
+            // Aggiorna Abilità
+            SKILLS.forEach(sk => {
+                const mod = parseMod(document.getElementById(`${sk.ab}Mod`).value);
+                const isProf = document.getElementById(`Sk${sk.id}Prof`).checked;
+                const total = mod + (isProf ? profBonus : 0);
+                document.getElementById(`Sk${sk.id}`).value = formatMod(total);
+
+                if (sk.id === 'Perception') {
+                    document.getElementById('PassivePerception').value = 10 + total;
+                }
+            });
+        }
+
+        // =========================================================================
+        // GESTIONE LINGUA & CARICAMENTO TEMPLATE .TEX DAL REPO
+        // =========================================================================
+        function setLanguage(lang) {
+            currentLang = lang;
+            const btnIt = document.getElementById('btn-lang-it');
+            const btnEn = document.getElementById('btn-lang-en');
+
+            if (lang === 'it') {
+                btnIt.className = 'px-2.5 py-1 rounded font-semibold bg-dnd-gold text-dnd-ink transition';
+                btnEn.className = 'px-2.5 py-1 rounded font-semibold text-dnd-parchment/80 hover:text-white transition';
+                if (document.getElementById('Speed').value === '30 ft.') document.getElementById('Speed').value = '9 m';
+            } else {
+                btnEn.className = 'px-2.5 py-1 rounded font-semibold bg-dnd-gold text-dnd-ink transition';
+                btnIt.className = 'px-2.5 py-1 rounded font-semibold text-dnd-parchment/80 hover:text-white transition';
+                if (document.getElementById('Speed').value === '9 m') document.getElementById('Speed').value = '30 ft.';
+            }
+
+            // Aggiorna etichette dinamiche
+            ABILITIES.forEach(ab => {
+                const elAb = document.querySelector(`[data-ab-label="${ab.id}"]`);
+                const elSt = document.querySelector(`[data-st-label="${ab.id}"]`);
+                if (elAb) elAb.textContent = lang === 'it' ? ab.it : ab.en;
+                if (elSt) elSt.textContent = lang === 'it' ? ab.it : ab.en;
+            });
+            SKILLS.forEach(sk => {
+                const elSk = document.querySelector(`[data-sk-label="${sk.id}"]`);
+                if (elSk) elSk.textContent = lang === 'it' ? sk.it : sk.en;
+            });
+
+            loadTemplate(lang);
+        }
+
+        async function loadTemplate(lang) {
+            const filename = `template-${lang}.tex`;
+            if (rawTemplates[lang]) {
+                showStatus(`Template "${filename}" pronto.`, 'success', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`./${filename}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                rawTemplates[lang] = await response.text();
+                showStatus(`Template "${filename}" caricato correttamente dal repository.`, 'success', false);
+            } catch (err) {
+                // Se aperto in locale via file:// o se il file non viene trovato
+                showStatus(`Impossibile leggere "${filename}" automaticamente (normale se aperto in locale senza server).`, 'warn', true);
+            }
+        }
+
+        function handleManualTexUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                rawTemplates[currentLang] = e.target.result;
+                showStatus(`File "${file.name}" caricato manualmente con successo!`, 'success', false);
+            };
+            reader.readAsText(file);
+        }
+
+        function showStatus(msg, type, showUpload) {
+            const banner = document.getElementById('status-banner');
+            const box = document.getElementById('status-box');
+            const text = document.getElementById('status-text');
+            const uploadLabel = document.getElementById('fallback-upload-label');
+
+            banner.classList.remove('hidden');
+            text.textContent = msg;
+
+            if (type === 'success') {
+                box.className = 'rounded-lg px-4 py-2 text-xs sm:text-sm font-sans flex items-center justify-between gap-2 border bg-emerald-50 border-emerald-300 text-emerald-900';
+            } else if (type === 'error') {
+                box.className = 'rounded-lg px-4 py-2 text-xs sm:text-sm font-sans flex items-center justify-between gap-2 border bg-red-50 border-red-300 text-red-900';
+            } else {
+                box.className = 'rounded-lg px-4 py-2 text-xs sm:text-sm font-sans flex items-center justify-between gap-2 border bg-amber-50 border-amber-300 text-amber-900';
+            }
+
+            if (showUpload) uploadLabel.classList.remove('hidden');
+            else uploadLabel.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // GESTIONE TAB UI
+        // =========================================================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-4 py-2.5 rounded-t-lg border-t border-x border-transparent bg-dnd-paper/70 text-stone-600 hover:text-dnd-red whitespace-nowrap';
+            });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.className = 'tab-btn px-4 py-2.5 rounded-t-lg border-t border-x border-dnd-red bg-dnd-parchment text-dnd-red whitespace-nowrap';
+        }
+
+        // =========================================================================
+        // GESTIONE UPLOAD IMMAGINI
+        // =========================================================================
+        function handleImageUpload(event, key) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const ext = file.name.split('.').pop().toLowerCase() === 'png' ? 'png' : 'jpg';
+            const zipName = key === 'main' ? `character_image.${ext}` : `${key}.${ext}`;
+
+            uploadedImages[key] = { file, ext, zipName };
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const preview = document.getElementById(`preview-${key}`);
+                preview.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+                document.getElementById(`filename-${key}`).textContent = `${file.name} -> ${zipName}`;
+                document.getElementById(`remove-${key}`).classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage(key) {
+            uploadedImages[key] = null;
+            const preview = document.getElementById(`preview-${key}`);
+            preview.innerHTML = key === 'main' ? 'Nessuna' : `Img ${key.replace('variant', '')}`;
+            document.getElementById(`filename-${key}`).textContent = key === 'main' ? 'Formati supportati: JPG, PNG' : 'Nessun file';
+            document.getElementById(`remove-${key}`).classList.add('hidden');
+        }
+
+        // =========================================================================
+        // COMPILAZIONE LATEX & ESPORTAZIONE ZIP
+        // =========================================================================
+        function escapeLatex(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/\\/g, '\\textbackslash{}')
+                .replace(/&/g, '\\&')
+                .replace(/%/g, '\\%')
+                .replace(/\$/g, '\\$')
+                .replace(/#/g, '\\#')
+                .replace(/_/g, '\\_')
+                .replace(/\{/g, '\\{')
+                .replace(/\}/g, '\\}')
+                .replace(/~/g, '\\textasciitilde{}')
+                .replace(/\^/g, '\\textasciicircum{}');
+        }
+
+        // Sostituisce in sicurezza il contenuto di \newcommand{\MacroName}{...} gestendo parentesi graffe annidate
+        function replaceLatexMacro(texContent, macroName, newValue) {
+            const target = `\\newcommand{\\${macroName}}{`;
+            const startIdx = texContent.indexOf(target);
+            if (startIdx === -1) return texContent;
+
+            const openBraceIdx = startIdx + target.length - 1;
+            let depth = 0;
+            let closeBraceIdx = -1;
+
+            for (let i = openBraceIdx; i < texContent.length; i++) {
+                if (texContent[i] === '{' && texContent[i - 1] !== '\\') depth++;
+                else if (texContent[i] === '}' && texContent[i - 1] !== '\\') {
+                    depth--;
+                    if (depth === 0) {
+                        closeBraceIdx = i;
+                        break;
+                    }
+                }
+            }
+
+            if (closeBraceIdx === -1) return texContent;
+            return texContent.slice(0, openBraceIdx + 1) + newValue + texContent.slice(closeBraceIdx);
+        }
+
+        function formatEquipmentList(rawText) {
+            const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return '';
+            const items = lines.map(l => `        \\item ${escapeLatex(l)}`).join('\n');
+            return `\n    \\begin{itemize}[leftmargin=9pt, itemsep=1.5pt, topsep=2pt]\n${items}\n    \\end{itemize}\n`;
+        }
+
+        function formatFeaturesList(rawText) {
+            const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return '';
+            const items = lines.map(line => {
+                const colonIdx = line.indexOf(':');
+                if (colonIdx > 0 && colonIdx < 40) {
+                    const title = escapeLatex(line.slice(0, colonIdx).trim());
+                    const desc = escapeLatex(line.slice(colonIdx + 1).trim());
+                    return `        \\item \\textbf{${title}:} ${desc}`;
+                }
+                return `        \\item ${escapeLatex(line)}`;
+            }).join('\n');
+            return `\n    \\begin{itemize}[leftmargin=9pt, itemsep=2.5pt, topsep=2pt]\n${items}\n    \\end{itemize}\n`;
+        }
+
+        function formatMultilineText(rawText) {
+            const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return '';
+            return lines.map(line => {
+                const colonIdx = line.indexOf(':');
+                if (colonIdx > 0 && colonIdx < 35) {
+                    const title = escapeLatex(line.slice(0, colonIdx).trim());
+                    const desc = escapeLatex(line.slice(colonIdx + 1).trim());
+                    return `\\textbf{${title}:} ${desc}`;
+                }
+                return escapeLatex(line);
+            }).join('\\\\[2pt]\n    ');
+        }
+
+        async function exportZip() {
+            let tex = rawTemplates[currentLang];
+            if (!tex) {
+                showStatus(`Carica prima il file template-${currentLang}.tex per poter esportare!`, 'error', true);
+                return;
+            }
+
+            // Raccolta dati semplici
+            const simpleKeys = [
+                'CharacterName', 'ClassLevel', 'Background', 'PlayerName', 'Race', 'Alignment', 'ExperiencePoints',
+                'StrengthVal', 'StrengthMod', 'DexterityVal', 'DexterityMod', 'ConstitutionVal', 'ConstitutionMod',
+                'IntelligenceVal', 'IntelligenceMod', 'WisdomVal', 'WisdomMod', 'CharismaVal', 'CharismaMod',
+                'Inspiration', 'ProficiencyBonus', 'PassivePerception', 'ArmorClass', 'Initiative', 'Speed',
+                'MaxHP', 'CurrentHP', 'TempHP', 'HitDiceTotal', 'HitDiceCurrent',
+                'CoinsCP', 'CoinsSP', 'CoinsEP', 'CoinsGP', 'CoinsPP',
+                'Age', 'Height', 'Weight', 'Eyes', 'Skin', 'Hair',
+                'SpellcastingClass', 'SpellcastingAbility', 'SpellSaveDC', 'SpellAttackBonus'
+            ];
+
+            simpleKeys.forEach(key => {
+                const el = document.getElementById(key);
+                if (!el) return;
+                const val = el.value.trim();
+                if (val !== '') {
+                    const macro = currentLang === 'it' ? IT_MACRO_MAP[key] : key;
+                    tex = replaceLatexMacro(tex, macro, escapeLatex(val));
+                }
+            });
+
+            // Tiri salvezza
+            ABILITIES.forEach(ab => {
+                const val = document.getElementById(`ST${ab.id}`).value.trim();
+                const prof = document.getElementById(`ST${ab.id}Prof`).checked ? '1' : '0';
+                const macroVal = currentLang === 'it' ? IT_MACRO_MAP[`ST${ab.id}`] : `ST${ab.id}`;
+                const macroProf = currentLang === 'it' ? IT_MACRO_MAP[`ST${ab.id}Prof`] : `ST${ab.id}Prof`;
+                tex = replaceLatexMacro(tex, macroVal, escapeLatex(val));
+                tex = replaceLatexMacro(tex, macroProf, prof);
+            });
+
+            // Abilità
+            SKILLS.forEach(sk => {
+                const val = document.getElementById(`Sk${sk.id}`).value.trim();
+                const prof = document.getElementById(`Sk${sk.id}Prof`).checked ? '1' : '0';
+                const macroVal = currentLang === 'it' ? IT_MACRO_MAP[`Sk${sk.id}`] : `Sk${sk.id}`;
+                const macroProf = currentLang === 'it' ? IT_MACRO_MAP[`Sk${sk.id}Prof`] : `Sk${sk.id}Prof`;
+                tex = replaceLatexMacro(tex, macroVal, escapeLatex(val));
+                tex = replaceLatexMacro(tex, macroProf, prof);
+            });
+
+            // Campi narrativi e liste (aggiornati solo se compilati dall'utente)
+            const eqVal = document.getElementById('Equipment').value.trim();
+            if (eqVal) tex = replaceLatexMacro(tex, currentLang === 'it' ? IT_MACRO_MAP.Equipment : 'Equipment', formatEquipmentList(eqVal));
+
+            const featVal = document.getElementById('FeaturesTraits').value.trim();
+            if (featVal) tex = replaceLatexMacro(tex, currentLang === 'it' ? IT_MACRO_MAP.FeaturesTraits : 'FeaturesTraits', formatFeaturesList(featVal));
+
+            const multiliners = ['OtherProficiencies', 'PersonalityTraits', 'Ideals', 'Bonds', 'Flaws', 'AlliesOrganizations', 'AdditionalFeatures', 'CharacterBackstory', 'Treasure'];
+            multiliners.forEach(key => {
+                const v = document.getElementById(key).value.trim();
+                if (v) {
+                    const macro = currentLang === 'it' ? IT_MACRO_MAP[key] : key;
+                    tex = replaceLatexMacro(tex, macro, `\n    ${formatMultilineText(v)}\n`);
+                }
+            });
+
+            // Gestione Immagini nel codice LaTeX (decommenta e sostituisce i segnaposto)
+            if (uploadedImages.main) {
+                const imgName = uploadedImages.main.zipName;
+                if (currentLang === 'it') {
+                    tex = tex.replace(
+                        /%\s*\\includegraphics\[width=\\linewidth,\s*height=6\.2cm,\s*keepaspectratio\]\{immagine_personaggio\.jpg\}\s*\\vspace\{2\.5cm\}\s*\{\\sffamily\\scriptsize\\color\{gray\}\s*\[Inserisci qui l'immagine del personaggio\]\}/,
+                        `\\includegraphics[width=\\linewidth, height=6.2cm, keepaspectratio]{${imgName}}`
+                    );
+                } else {
+                    tex = tex.replace(
+                        /%\s*\\includegraphics\[width=\\linewidth,\s*height=6\.2cm,\s*keepaspectratio\]\{character_image\.jpg\}\s*\\vspace\{2\.5cm\}\s*\{\\sffamily\\scriptsize\\color\{gray\}\s*\[Insert character image here\]\}/,
+                        `\\includegraphics[width=\\linewidth, height=6.2cm, keepaspectratio]{${imgName}}`
+                    );
+                }
+            }
+
+            for (let i = 1; i <= 5; i++) {
+                const key = `variant${i}`;
+                if (uploadedImages[key]) {
+                    const imgName = uploadedImages[key].zipName;
+                    const height = i <= 2 ? '4.2cm' : '5.5cm';
+                    const vspace = i <= 2 ? '2cm' : '2.5cm';
+                    const regex = new RegExp(
+                        `%\\s*\\\\includegraphics\\[width=\\\\linewidth,\\s*height=${height},\\s*keepaspectratio\\]\\{variant[e]?${i}\\.jpg\\}\\s*\\\\vspace\\{${vspace}\\}\\s*\\{\\\\sffamily\\\\scriptsize\\\\color\\{gray\\}\\s*\\[(?:Immagine|Image) ${i}\\]\\}\\s*\\\\vspace\\{${vspace}\\}`
+                    );
+                    tex = tex.replace(regex, `\\includegraphics[width=\\linewidth, height=${height}, keepaspectratio]{${imgName}}`);
+                }
+            }
+
+            // Creazione Archivio ZIP con JSZip
+            const zip = new JSZip();
+            const rawName = document.getElementById('CharacterName').value.trim() || 'character-sheet';
+            const safeSlug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dnd-sheet';
+
+            zip.file(`${safeSlug}.tex`, tex);
+
+            Object.values(uploadedImages).forEach(imgObj => {
+                if (imgObj && imgObj.file) {
+                    zip.file(imgObj.zipName, imgObj.file);
+                }
+            });
+
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = `${safeSlug}-overleaf.zip`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(downloadUrl);
+
+            showStatus(`Pacchetto "${safeSlug}-overleaf.zip" esportato con successo!`, 'success', false);
+        }
+    </script>
+</body>
+</html>
