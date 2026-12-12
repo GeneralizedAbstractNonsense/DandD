@@ -1,0 +1,549 @@
+% ---- Generated with Gemini ----
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper, top=1cm, bottom=1.2cm, left=1cm, right=1cm]{geometry}
+\usepackage{iftex}
+
+\ifTUTeX
+    % Configuration for XeLaTeX / LuaLaTeX (Classic serif font matching D&D manuals)
+    \usepackage{fontspec}
+    \usepackage[english, bidi=basic, provide=*]{babel}
+    \babelprovide[import, onchar=ids fonts]{english}
+    \babelfont{rm}{Noto Serif}
+    \babelfont{sf}{Noto Sans}
+\else
+    % Configuration for pdfLaTeX compatible with minimal installations (TinyTeX)
+    \usepackage[utf8]{inputenc}
+    \usepackage[T1]{fontenc}
+    \usepackage{lmodern}
+    \usepackage[english]{babel}
+\fi
+
+\usepackage{tikz}
+\usepackage[skins, breakable]{tcolorbox}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{graphicx}
+
+\usetikzlibrary{calc, shapes.geometric}
+
+% Color palette inspired by D&D 5e sourcebooks
+\definecolor{dndred}{RGB}{125, 29, 29}
+\definecolor{dndgold}{RGB}{184, 152, 85}
+\definecolor{dndparchment}{RGB}{251, 249, 243}
+\definecolor{dndgray}{RGB}{235, 232, 224}
+\definecolor{dndline}{RGB}{190, 185, 175}
+
+% Global tcolorbox configuration for elastic, self-adjusting panels
+\tcbset{
+    dndpanel/.style={
+        enhanced,
+        breakable,
+        colback=white,
+        colframe=black,
+        coltitle=dndred,
+        fonttitle=\bfseries\sffamily\scriptsize,
+        boxrule=0.8pt,
+        arc=3.5pt,
+        left=5pt, right=5pt, top=5pt, bottom=12pt,
+        boxsep=1pt,
+        before skip=4pt,
+        after skip=5pt,
+        % Official sheet-style label positioned at the bottom center of the box
+        overlay unbroken and last={
+            \node[
+                fill=white,
+                inner xsep=4pt, inner ysep=1pt,
+                font=\bfseries\sffamily\fontsize{5.5}{6.5}\selectfont,
+                text=dndred
+            ] at ([yshift=4.5pt]frame.south) {\MakeUppercase{#1}};
+        }
+    },
+    dndgraypanel/.style={
+        dndpanel={#1},
+        colback=dndgray!55
+    }
+}
+
+% ==============================================================================
+% CHARACTER DATA (FILL IN YOUR INFORMATION HERE)
+% ==============================================================================
+\newcommand{\CharacterName}{Character Name}
+\newcommand{\ClassLevel}{Class 1}
+\newcommand{\Background}{Background}
+\newcommand{\PlayerName}{Player Name}
+\newcommand{\Race}{Race}
+\newcommand{\Alignment}{Alignment}
+\newcommand{\ExperiencePoints}{0}
+
+% --- Ability Scores and Modifiers ---
+\newcommand{\StrengthVal}{10}     \newcommand{\StrengthMod}{0}
+\newcommand{\DexterityVal}{10}    \newcommand{\DexterityMod}{0}
+\newcommand{\ConstitutionVal}{10} \newcommand{\ConstitutionMod}{0}
+\newcommand{\IntelligenceVal}{10} \newcommand{\IntelligenceMod}{0}
+\newcommand{\WisdomVal}{10}       \newcommand{\WisdomMod}{0}
+\newcommand{\CharismaVal}{10}     \newcommand{\CharismaMod}{0}
+
+% --- Combat and Statistics ---
+\newcommand{\Inspiration}{0}
+\newcommand{\ProficiencyBonus}{+2}
+\newcommand{\PassivePerception}{10}
+\newcommand{\ArmorClass}{10}
+\newcommand{\Initiative}{0}
+\newcommand{\Speed}{30 ft.}
+\newcommand{\MaxHP}{10}
+\newcommand{\CurrentHP}{10}
+\newcommand{\TempHP}{0}
+\newcommand{\HitDiceTotal}{1d8}
+\newcommand{\HitDiceCurrent}{1}
+
+% --- Saving Throws (Value and proficiency: 1 = filled dot, 0 = empty) ---
+\newcommand{\STStrength}{0}     \newcommand{\STStrengthProf}{0}
+\newcommand{\STDexterity}{0}    \newcommand{\STDexterityProf}{0}
+\newcommand{\STConstitution}{0} \newcommand{\STConstitutionProf}{0}
+\newcommand{\STIntelligence}{0} \newcommand{\STIntelligenceProf}{0}
+\newcommand{\STWisdom}{0}       \newcommand{\STWisdomProf}{0}
+\newcommand{\STCharisma}{0}     \newcommand{\STCharismaProf}{0}
+
+% --- Skills (Value and proficiency: 1 = filled dot, 0 = empty) ---
+\newcommand{\SkAcrobatics}{0}     \newcommand{\SkAcrobaticsProf}{0}
+\newcommand{\SkAnimalHandling}{0} \newcommand{\SkAnimalHandlingProf}{0}
+\newcommand{\SkArcana}{0}         \newcommand{\SkArcanaProf}{0}
+\newcommand{\SkAthletics}{0}      \newcommand{\SkAthleticsProf}{0}
+\newcommand{\SkDeception}{0}      \newcommand{\SkDeceptionProf}{0}
+\newcommand{\SkHistory}{0}        \newcommand{\SkHistoryProf}{0}
+\newcommand{\SkInsight}{0}        \newcommand{\SkInsightProf}{0}
+\newcommand{\SkIntimidation}{0}   \newcommand{\SkIntimidationProf}{0}
+\newcommand{\SkInvestigation}{0}  \newcommand{\SkInvestigationProf}{0}
+\newcommand{\SkMedicine}{0}       \newcommand{\SkMedicineProf}{0}
+\newcommand{\SkNature}{0}         \newcommand{\SkNatureProf}{0}
+\newcommand{\SkPerception}{0}     \newcommand{\SkPerceptionProf}{0}
+\newcommand{\SkPerformance}{0}    \newcommand{\SkPerformanceProf}{0}
+\newcommand{\SkPersuasion}{0}     \newcommand{\SkPersuasionProf}{0}
+\newcommand{\SkReligion}{0}       \newcommand{\SkReligionProf}{0}
+\newcommand{\SkSleightOfHand}{0}  \newcommand{\SkSleightOfHandProf}{0}
+\newcommand{\SkStealth}{0}        \newcommand{\SkStealthProf}{0}
+\newcommand{\SkSurvival}{0}       \newcommand{\SkSurvivalProf}{0}
+
+% --- Coins ---
+\newcommand{\CoinsCP}{0}
+\newcommand{\CoinsSP}{0}
+\newcommand{\CoinsEP}{0}
+\newcommand{\CoinsGP}{0}
+\newcommand{\CoinsPP}{0}
+
+% --- Narrative Texts (Automatically adapt to box height!) ---
+\newcommand{\OtherProficiencies}{
+    \textbf{Languages:} Common.\\[2pt]
+    \textbf{Armor \& Weapons:} None.\\[2pt]
+    \textbf{Tools:} None.
+}
+
+\newcommand{\PersonalityTraits}{
+    Enter your character's personality traits here.
+}
+
+\newcommand{\Ideals}{
+    \textbf{Ideal:} describe your character's main ideal here.
+}
+
+\newcommand{\Bonds}{
+    \textbf{Bond:} describe important bonds with people, places, or objects here.
+}
+
+\newcommand{\Flaws}{
+    \textbf{Flaw:} describe your character's weaknesses or flaws here.
+}
+
+\newcommand{\Equipment}{
+    \begin{itemize}[leftmargin=9pt, itemsep=1.5pt, topsep=2pt]
+        \item Item 1
+        \item Item 2
+        \item Item 3
+    \end{itemize}
+}
+
+\newcommand{\FeaturesTraits}{
+    \begin{itemize}[leftmargin=9pt, itemsep=2.5pt, topsep=2pt]
+        \item \textbf{Racial Trait:} description of the feature or trait.
+        \item \textbf{Class Feature:} description of the class feature.
+    \end{itemize}
+}
+
+% --- Page 2 & 3 Data ---
+\newcommand{\Age}{---}
+\newcommand{\Height}{---}
+\newcommand{\Weight}{---}
+\newcommand{\Eyes}{---}
+\newcommand{\Skin}{---}
+\newcommand{\Hair}{---}
+\newcommand{\AlliesOrganizations}{\textit{No allies or organizations recorded.}}
+\newcommand{\AdditionalFeatures}{\textit{No additional features.}}
+\newcommand{\CharacterBackstory}{Write your character's background and backstory here.}
+\newcommand{\Treasure}{List valuable items, heirlooms, or accumulated treasure here.}
+
+\newcommand{\SpellcastingClass}{Class}
+\newcommand{\SpellcastingAbility}{Ability}
+\newcommand{\SpellSaveDC}{10}
+\newcommand{\SpellAttackBonus}{+0}
+
+% ==============================================================================
+% GRAPHICAL MACROS FOR STATS AND SKILLS
+% ==============================================================================
+\newcommand{\statcard}[3]{
+    \begin{tikzpicture}
+        \node[draw=black, line width=0.8pt, rounded corners=4pt, fill=white, minimum width=1.65cm, minimum height=1.75cm] (box) at (0,0) {};
+        \node[font=\bfseries\sffamily\fontsize{5.5}{6}\selectfont, text=dndred] at (0, 0.68) {#1};
+        \node[font=\bfseries\fontsize{14}{16}\selectfont] at (0, 0.08) {#2};
+        \node[draw=black, line width=0.8pt, fill=dndparchment, ellipse, minimum width=0.95cm, minimum height=0.48cm, font=\bfseries\small] at (0, -0.78) {#3};
+    \end{tikzpicture}
+}
+
+\newcommand{\skillline}[3]{%
+    \tikz[baseline=-0.5ex]{
+        \ifnum#3=1
+            \draw[fill=dndred, draw=black, line width=0.6pt] (0,0) circle (2.2pt);
+        \else
+            \draw[fill=white, draw=black, line width=0.6pt] (0,0) circle (2.2pt);
+        \fi
+    }\hspace{3pt}\textbf{\scriptsize #2}\hspace{4pt}{\scriptsize #1}\par\vspace{1.2pt}%
+}
+
+\newcommand{\spellbox}[2]{
+    \begin{tcolorbox}[dndpanel={Level #1 -- Spells}, top=3pt, bottom=10pt]
+        \scriptsize\sffamily\textbf{Slots Total:} \hrulefill \quad \textbf{Slots Expended:} \hrulefill \par\vspace{3pt}
+        \foreach \i in {1,...,#2} {
+            \tikz[baseline=-0.5ex]\draw (0,0) circle (2pt); \hrulefill\par\vspace{2pt}
+        }
+    \end{tcolorbox}
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\columnsep}{0.015\textwidth}
+
+\begin{document}
+
+% ==============================================================================
+% PAGE 1 HEADER
+% ==============================================================================
+\begin{tcolorbox}[enhanced, colback=dndparchment, colframe=dndred, boxrule=1pt, arc=4pt, left=6pt, right=6pt, top=5pt, bottom=5pt, after skip=6pt]
+    \begin{tabularx}{\textwidth}{@{} >{\hsize=1.35\hsize}X | >{\hsize=0.9\hsize}X >{\hsize=0.9\hsize}X >{\hsize=0.85\hsize}X @{}}
+        \multirow{2}{*}{%
+            \begin{minipage}[c]{\linewidth}
+                {\sffamily\bfseries\fontsize{6}{7}\selectfont\color{dndred} DUNGEONS \& DRAGONS\textsuperscript{\textregistered}}\\[1pt]
+                {\bfseries\large \CharacterName}\\[1pt]
+                {\sffamily\fontsize{5.5}{6}\selectfont\color{gray} CHARACTER NAME}
+            \end{minipage}
+        } & 
+        \textbf{\small \ClassLevel}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} CLASS \& LEVEL} & 
+        \textbf{\small \Background}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} BACKGROUND} & 
+        \textbf{\small \PlayerName}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} PLAYER NAME} \\[6pt]
+        \cline{2-4} & 
+        \textbf{\small \Race}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} RACE} & 
+        \textbf{\small \Alignment}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} ALIGNMENT} & 
+        \textbf{\small \ExperiencePoints}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} EXPERIENCE POINTS} \\
+    \end{tabularx}
+\end{tcolorbox}
+
+% ==============================================================================
+% MAIN BODY: 3 ELASTIC COLUMNS WITH NATURAL PAGE BREAK (MULTICOL)
+% ==============================================================================
+\begin{multicols*}{3}
+
+% --- COLUMN 1: ABILITY SCORES, SAVING THROWS, SKILLS ---
+    \begin{tabularx}{\linewidth}{@{} >{\centering\arraybackslash}p{1.75cm} X @{}}
+        % Subcolumn 1A: 6 Ability Scores
+        \begin{minipage}[t]{\linewidth}
+            \centering
+            \statcard{STRENGTH}{\StrengthVal}{\StrengthMod}\\[3pt]
+            \statcard{DEXTERITY}{\DexterityVal}{\DexterityMod}\\[3pt]
+            \statcard{CONSTITUTION}{\ConstitutionVal}{\ConstitutionMod}\\[3pt]
+            \statcard{INTELLIGENCE}{\IntelligenceVal}{\IntelligenceMod}\\[3pt]
+            \statcard{WISDOM}{\WisdomVal}{\WisdomMod}\\[3pt]
+            \statcard{CHARISMA}{\CharismaVal}{\CharismaMod}
+        \end{minipage}
+        &
+        % Subcolumn 1B: Inspiration, Proficiency, Saving Throws, Skills
+        \begin{minipage}[t]{\linewidth}
+            \begin{tcolorbox}[enhanced, colback=white, colframe=black, boxrule=0.8pt, arc=3pt, left=4pt, right=4pt, top=3pt, bottom=3pt, after skip=3pt]
+                \textbf{\small \Inspiration} \hfill {\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} INSPIRATION}
+            \end{tcolorbox}
+            \begin{tcolorbox}[enhanced, colback=white, colframe=black, boxrule=0.8pt, arc=3pt, left=4pt, right=4pt, top=3pt, bottom=3pt, after skip=4pt]
+                \textbf{\small \ProficiencyBonus} \hfill {\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} PROF. BONUS}
+            \end{tcolorbox}
+
+            \begin{tcolorbox}[dndpanel={Saving Throws}, left=4pt, right=4pt, top=4pt, bottom=11pt]
+                \skillline{Strength}{\STStrength}{\STStrengthProf}
+                \skillline{Dexterity}{\STDexterity}{\STDexterityProf}
+                \skillline{Constitution}{\STConstitution}{\STConstitutionProf}
+                \skillline{Intelligence}{\STIntelligence}{\STIntelligenceProf}
+                \skillline{Wisdom}{\STWisdom}{\STWisdomProf}
+                \skillline{Charisma}{\STCharisma}{\STCharismaProf}
+            \end{tcolorbox}
+
+            \begin{tcolorbox}[dndpanel={Skills}, left=4pt, right=4pt, top=4pt, bottom=11pt]
+                \skillline{Acrobatics (Dex)}{\SkAcrobatics}{\SkAcrobaticsProf}
+                \skillline{Animal Handling (Wis)}{\SkAnimalHandling}{\SkAnimalHandlingProf}
+                \skillline{Arcana (Int)}{\SkArcana}{\SkArcanaProf}
+                \skillline{Athletics (Str)}{\SkAthletics}{\SkAthleticsProf}
+                \skillline{Deception (Cha)}{\SkDeception}{\SkDeceptionProf}
+                \skillline{History (Int)}{\SkHistory}{\SkHistoryProf}
+                \skillline{Insight (Wis)}{\SkInsight}{\SkInsightProf}
+                \skillline{Intimidation (Cha)}{\SkIntimidation}{\SkIntimidationProf}
+                \skillline{Investigation (Int)}{\SkInvestigation}{\SkInvestigationProf}
+                \skillline{Medicine (Wis)}{\SkMedicine}{\SkMedicineProf}
+                \skillline{Nature (Int)}{\SkNature}{\SkNatureProf}
+                \skillline{Perception (Wis)}{\SkPerception}{\SkPerceptionProf}
+                \skillline{Performance (Cha)}{\SkPerformance}{\SkPerformanceProf}
+                \skillline{Persuasion (Cha)}{\SkPersuasion}{\SkPersuasionProf}
+                \skillline{Religion (Int)}{\SkReligion}{\SkReligionProf}
+                \skillline{Sleight of Hand (Dex)}{\SkSleightOfHand}{\SkSleightOfHandProf}
+                \skillline{Stealth (Dex)}{\SkStealth}{\SkStealthProf}
+                \skillline{Survival (Wis)}{\SkSurvival}{\SkSurvivalProf}
+            \end{tcolorbox}
+        \end{minipage}
+    \end{tabularx}
+
+    \begin{tcolorbox}[enhanced, colback=white, colframe=black, boxrule=0.8pt, arc=3pt, left=5pt, right=5pt, top=4pt, bottom=4pt, before skip=2pt, after skip=4pt]
+        \textbf{\normalsize \PassivePerception} \hfill {\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} PASSIVE WISDOM (PERCEPTION)}
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Other Proficiencies \& Languages}]
+        \footnotesize \OtherProficiencies
+    \end{tcolorbox}
+
+\columnbreak
+
+% --- COLUMN 2: COMBAT, ATTACKS, EQUIPMENT ---
+    % Combat Block
+    \begin{tcolorbox}[enhanced, colback=dndgray!55, colframe=black, boxrule=0.8pt, arc=4pt, left=4pt, right=4pt, top=4pt, bottom=4pt, after skip=4pt]
+        \begin{tabularx}{\linewidth}{@{} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X @{}}
+            \fcolorbox{black}{white}{\parbox{1.45cm}{\centering\vspace{2pt}\textbf{\large \ArmorClass}\\[2pt]{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} AC}\vspace{1pt}}} &
+            \fcolorbox{black}{white}{\parbox{1.45cm}{\centering\vspace{2pt}\textbf{\large \Initiative}\\[2pt]{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} INITIATIVE}\vspace{1pt}}} &
+            \fcolorbox{black}{white}{\parbox{1.45cm}{\centering\vspace{2pt}\textbf{\normalsize \Speed}\\[2pt]{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} SPEED}\vspace{1pt}}}
+        \end{tabularx}
+
+        \begin{tcolorbox}[dndpanel={Current Hit Points}, before skip=4pt, after skip=3pt]
+            {\sffamily\fontsize{6}{7}\selectfont\color{gray} Hit Point Maximum:} \textbf{\footnotesize \MaxHP}\\[4pt]
+            \centering\textbf{\Large \CurrentHP}\vspace{2pt}
+        \end{tcolorbox}
+
+        \begin{tcolorbox}[dndpanel={Temporary Hit Points}, before skip=2pt, after skip=3pt]
+            \centering\textbf{\large \TempHP}\vspace{2pt}
+        \end{tcolorbox}
+
+        \begin{tabularx}{\linewidth}{@{} X X @{}}
+            \begin{tcolorbox}[dndpanel={Hit Dice}, before skip=0pt, after skip=0pt]
+                {\sffamily\fontsize{6}{7}\selectfont\color{gray} Total:} \textbf{\scriptsize \HitDiceTotal}\\[2pt]
+                \centering\textbf{\normalsize \HitDiceCurrent}
+            \end{tcolorbox} &
+            \begin{tcolorbox}[dndpanel={Death Saves}, before skip=0pt, after skip=0pt, left=3pt, right=3pt]
+                {\sffamily\bfseries\fontsize{5}{6}\selectfont SUCCESSES} \hfill $\circ-\circ-\circ$\\[2pt]
+                {\sffamily\bfseries\fontsize{5}{6}\selectfont FAILURES} \hfill $\circ-\circ-\circ$
+            \end{tcolorbox}
+        \end{tabularx}
+    \end{tcolorbox}
+
+    % Attacks & Spellcasting
+    \begin{tcolorbox}[dndpanel={Attacks \& Spellcasting}]
+        \scriptsize
+        \begin{tabularx}{\linewidth}{@{} X c r @{}}
+            \textbf{\color{dndred} NAME} & \textbf{\color{dndred} ATK} & \textbf{\color{dndred} DAMAGE/TYPE} \\
+            \hline
+            \rule{0pt}{10pt} & & \\
+            \rule{0pt}{10pt} & & \\
+            \rule{0pt}{10pt} & & \\
+        \end{tabularx}
+    \end{tcolorbox}
+
+    % Equipment (Dynamically expands and continues without clipping!)
+    \begin{tcolorbox}[dndpanel={Equipment}]
+        \begin{center}
+            \scriptsize\sffamily
+            \fbox{\textbf{CP:} \CoinsCP} \fbox{\textbf{SP:} \CoinsSP} \fbox{\textbf{EP:} \CoinsEP} \fbox{\textbf{GP:} \CoinsGP} \fbox{\textbf{PP:} \CoinsPP}
+        \end{center}
+        \vspace{2pt}
+        \footnotesize \Equipment
+    \end{tcolorbox}
+
+\columnbreak
+
+% --- COLUMN 3: PERSONALITY & FEATURES (ELASTIC) ---
+    \begin{tcolorbox}[dndgraypanel={Personality Traits}]
+        \footnotesize \PersonalityTraits
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndgraypanel={Ideals}]
+        \footnotesize \Ideals
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndgraypanel={Bonds}]
+        \footnotesize \Bonds
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndgraypanel={Flaws}]
+        \footnotesize \Flaws
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Features \& Traits}]
+        \footnotesize \FeaturesTraits
+    \end{tcolorbox}
+
+\end{multicols*}
+
+\newpage
+
+% ==============================================================================
+% PAGE 2: APPEARANCE, BACKSTORY, ALLIES & TREASURE (ELASTIC PANELS)
+% ==============================================================================
+\begin{tcolorbox}[enhanced, colback=dndparchment, colframe=dndred, boxrule=1pt, arc=4pt, left=6pt, right=6pt, top=5pt, bottom=5pt, after skip=6pt]
+    \begin{tabularx}{\textwidth}{@{} >{\hsize=1.3\hsize}X | >{\hsize=0.9\hsize}X >{\hsize=0.9\hsize}X >{\hsize=0.9\hsize}X @{}}
+        \multirow{2}{*}{%
+            \begin{minipage}[c]{\linewidth}
+                {\bfseries\large \CharacterName}\\[1pt]
+                {\sffamily\fontsize{5.5}{6}\selectfont\color{gray} CHARACTER NAME}
+            \end{minipage}
+        } & 
+        \textbf{\small \Age}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} AGE} & 
+        \textbf{\small \Height}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} HEIGHT} & 
+        \textbf{\small \Weight}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} WEIGHT} \\[6pt]
+        \cline{2-4} & 
+        \textbf{\small \Eyes}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} EYES} & 
+        \textbf{\small \Skin}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} SKIN} & 
+        \textbf{\small \Hair}\newline{\sffamily\fontsize{5.5}{6}\selectfont\color{gray} HAIR} \\
+    \end{tabularx}
+\end{tcolorbox}
+
+\begin{multicols*}{2}
+    \begin{tcolorbox}[dndpanel={Character Appearance}, height=7.5cm]
+        \centering
+        % Uncomment the following line and insert your image path:
+        % \includegraphics[width=\linewidth, height=6.2cm, keepaspectratio]{character_image.jpg}
+        \vspace{2.5cm}
+        {\sffamily\scriptsize\color{gray} [Insert character image here]}
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Character Backstory}]
+        \footnotesize \CharacterBackstory
+    \end{tcolorbox}
+
+\columnbreak
+
+    \begin{tcolorbox}[dndpanel={Allies \& Organizations}]
+        \begin{tabularx}{\linewidth}{@{} X p{4.2cm} @{}}
+            \footnotesize \AlliesOrganizations &
+            \begin{tcolorbox}[dndpanel={Symbol}, height=4.5cm, before skip=0pt, after skip=0pt]
+                {\sffamily\fontsize{5.5}{6}\selectfont\color{gray} NAME:}
+            \end{tcolorbox}
+        \end{tabularx}
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Additional Features \& Traits}]
+        \footnotesize \AdditionalFeatures
+    \end{tcolorbox}
+
+    \begin{tcolorbox}[dndpanel={Treasure}]
+        \footnotesize \Treasure
+    \end{tcolorbox}
+\end{multicols*}
+
+\newpage
+
+% ==============================================================================
+% PAGE 3: SPELLCASTING
+% ==============================================================================
+\begin{tcolorbox}[enhanced, colback=dndparchment, colframe=dndred, boxrule=1pt, arc=4pt, left=6pt, right=6pt, top=5pt, bottom=5pt, after skip=6pt]
+    \begin{tabularx}{\textwidth}{@{} >{\hsize=1.3\hsize}X | >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X @{}}
+        \begin{minipage}[c]{\linewidth}
+            {\bfseries\large \SpellcastingClass}\\[1pt]
+            {\sffamily\fontsize{5.5}{6}\selectfont\color{gray} SPELLCASTING CLASS}
+        \end{minipage} &
+        \textbf{\normalsize \SpellcastingAbility}\newline{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} SPELLCASTING ABILITY} &
+        \textbf{\large \SpellSaveDC}\newline{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} SPELL SAVE DC} &
+        \textbf{\large \SpellAttackBonus}\newline{\sffamily\bfseries\fontsize{5.5}{6}\selectfont\color{dndred} SPELL ATTACK BONUS}
+    \end{tabularx}
+\end{tcolorbox}
+
+\begin{multicols}{3}
+    \begin{tcolorbox}[dndgraypanel={Cantrips}, top=4pt, bottom=10pt]
+        \foreach \i in {1,...,8} {
+            \hrulefill\par\vspace{3pt}
+        }
+    \end{tcolorbox}
+
+    \spellbox{1}{11}
+    \spellbox{2}{11}
+    \spellbox{3}{11}
+    \spellbox{4}{11}
+    \spellbox{5}{10}
+    \spellbox{6}{8}
+    \spellbox{7}{8}
+    \spellbox{8}{6}
+    \spellbox{9}{6}
+\end{multicols}
+
+\newpage
+
+% ==============================================================================
+% PAGE 4: APPEARANCE / VARIANT GALLERY (OPTIONAL)
+% ==============================================================================
+\begin{tcolorbox}[dndpanel={Appearance Gallery}]
+    \centering
+    % --- FIRST ROW: 2 LANDSCAPE IMAGES ---
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=4.2cm, keepaspectratio]{variant1.jpg}
+        \vspace{2cm}
+        {\sffamily\scriptsize\color{gray} [Image 1]}
+        \vspace{2cm}
+        \par
+        {\footnotesize\textit{Variant / Appearance 1}}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=4.2cm, keepaspectratio]{variant2.jpg}
+        \vspace{2cm}
+        {\sffamily\scriptsize\color{gray} [Image 2]}
+        \vspace{2cm}
+        \par
+        {\footnotesize\textit{Variant / Appearance 2}}
+    \end{minipage}
+
+    \vspace{15pt}
+
+    % --- SECOND ROW: 3 PORTRAIT IMAGES ---
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]{variant3.jpg}
+        \vspace{2.5cm}
+        {\sffamily\scriptsize\color{gray} [Image 3]}
+        \vspace{2.5cm}
+        \par
+        {\footnotesize\textbf{Variant / Appearance 3}}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]{variant4.jpg}
+        \vspace{2.5cm}
+        {\sffamily\scriptsize\color{gray} [Image 4]}
+        \vspace{2.5cm}
+        \par
+        {\footnotesize\textbf{Variant / Appearance 4}}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        % \includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]{variant5.jpg}
+        \vspace{2.5cm}
+        {\sffamily\scriptsize\color{gray} [Image 5]}
+        \vspace{2.5cm}
+        \par
+        {\footnotesize\textbf{Variant / Appearance 5}}
+    \end{minipage}
+\end{tcolorbox}
+
+\end{document}
